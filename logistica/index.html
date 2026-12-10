@@ -436,6 +436,10 @@ async function diretoLancar(id,btn){
   try{await db.doc('guias/'+id).update({proposta:prop,atualizadaEm:stamp()})}catch(e){}
   pedir(id,btn,'lancar',{...g,proposta:prop});
 }
+
+async function enviarClaude(el,text){text=String(text).slice(0,3900);
+  try{if(comments&&comments.sendToClaude&&(await comments.canSendToClaude())==='available'){await comments.sendToClaude({anchor:await comments.anchorFor(el),text});return 'direto'}}catch(e){if(e&&e.code==='consent_required')throw e}
+  if(!db)throw {code:'off'};const id='p'+Date.now().toString(36);await db.doc('pedidos/'+id).set({id,text,estado:'novo',quando:stamp()});return 'fila'}
 async function pedir(id,btn,tipo,gx){
   const g=gx||guias.find(x=>x.id===id),m=editId?$('mSave'):$('mLista');if(!g||!db)return;
   if(tipo==='preparar'&&!btn.dataset.sure){btn.dataset.sure='1';btn.textContent='Confirmar: pedir proposta';return}
@@ -445,12 +449,10 @@ async function pedir(id,btn,tipo,gx){
     ?`PREPARAR OP (propor códigos): guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Linhas: ${linhasTxt}. Propor o código Atom Gest de cada linha na app (campo proposta) e pôr a guia em "proposta".`
     :`LANÇAR OP com os códigos confirmados: guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Códigos: ${(g.proposta||[]).map(p=>`${p.codigo}${p.novo?' (NOVO)':''} x ${p.quantidade}`).join('; ')}.${g.respostaHugo?' Notas do Hugo: '+g.respostaHugo:''}`;
   try{
-    if(!comments||!comments.sendToClaude||(await comments.canSendToClaude())!=='available')throw {code:'off'};
-    const anchor=await comments.anchorFor(btn.closest('.item')||btn);
-    await comments.sendToClaude({anchor,text:texto.slice(0,3900)});
+    const via=await enviarClaude(btn.closest('.item')||btn,texto);
     await db.doc('guias/'+id).update({estado:tipo==='preparar'?'a_preparar':'a_lancar',atualizadaEm:stamp()});
     if(editId){clearForm();show('pend')}
-    $('mLista').className='msg';$('mLista').textContent=tipo==='preparar'?'Pedido enviado. O Claude vai propor os códigos e avisa quando estiverem prontos para confirmares.':'Confirmado. O Claude vai lançar a OP.';
+    $('mLista').className='msg';$('mLista').textContent=(tipo==='preparar'?'Pedido enviado. O Claude vai propor os códigos e avisa quando estiverem prontos para confirmares.':'Confirmado. O Claude vai lançar a OP.')+(via==='fila'?' (Fica na fila: o Claude vê os pedidos de hora a hora.)':'');
   }catch(e){btn.disabled=false;delete btn.dataset.sure;btn.textContent=tipo==='preparar'?'Preparar OP: propor códigos':'Lançar OP no Atom Gest';m.className='msg err';
     m.textContent=e&&e.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude. Tenta outra vez.':'Não consegui enviar o pedido ao Claude daqui. Diz-lhe na conversa: guia '+(g.numeroGuia||'')+'.'}
 }
@@ -531,8 +533,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
     const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}${f>a.quantidade?` (+${f-a.quantidade} a mais)`:f<a.quantidade?` (faltam ${a.quantidade-f})`:''}`}).join('; ');
     t.disabled=true;
     try{
-      if(!comments||!comments.sendToClaude||(await comments.canSendToClaude())!=='available')throw {code:'off'};
-      await comments.sendToClaude({anchor:await comments.anchorFor(opEl),text:`REGISTAR PRODUÇÃO no Atom Gest: OP ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Registos validados na coleção "registos" da app.`.slice(0,3900)});
+      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: OP ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Registos validados na coleção "registos" da app.`);
       for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
       await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
       m.className='msg';m.textContent='Validado. O Claude vai registar a produção no Atom Gest.';
@@ -603,7 +604,7 @@ $('balT').addEventListener('click',async e=>{const t=e.target,m=$('mBal');
   if(!tot){m.className='msg err';m.textContent='Escreve as quantidades que saem.';return}
   const res=Object.entries(qtd).map(([c,o])=>c+': '+Object.entries(o).map(([k,v])=>k+' '+v).join(', ')).join('; ');
   if(t.dataset.pedgr){t.disabled=true;
-    try{await comments.sendToClaude({anchor:await comments.anchorFor(det),text:`TIRAR GUIA DE REMESSA no Atom Gest: OP ${g.op}, OF ${OFde(g)}, cliente ${g.cliente} (guia ${g.numeroGuia||'—'}, id ${g.id}). ${tot} peças: ${res}. Depois de certificada, registar a saída na app (coleção remessas) com o nº da GR.`.slice(0,3900)});
+    try{await enviarClaude(det,`TIRAR GUIA DE REMESSA no Atom Gest: OP ${g.op}, OF ${OFde(g)}, cliente ${g.cliente} (guia ${g.numeroGuia||'—'}, id ${g.id}). ${tot} peças: ${res}. Depois de certificada, registar a saída na app (coleção remessas) com o nº da GR.`);
       m.className='msg';m.textContent='Pedido enviado ao Claude. A saída fica registada quando a GR estiver feita.'}catch(x){t.disabled=false;m.className='msg err';m.textContent='Não consegui enviar o pedido ao Claude.'}
     return}
   const num=det.querySelector('[data-grn]').value.trim();if(!num){m.className='msg err';m.textContent='Falta o nº da guia de remessa.';return}
@@ -618,7 +619,7 @@ async function lerSync(){if(!db)return;try{const d=await db.doc('config/sync').g
   const t=syncInfo?`Última atualização com o Atom Gest: ${esc(syncInfo.quando||'')}${syncInfo.nota?' · '+esc(syncInfo.nota):''}${syncInfo.pedido?` · <b>atualização pedida às ${esc(syncInfo.pedido)}</b>`:''}`:'Ainda sem atualizações automáticas com o Atom Gest.';
   document.querySelectorAll('[data-synctxt]').forEach(x=>x.innerHTML=t)}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-sync]');if(!t||!db)return;t.disabled=true;
-  try{await comments.sendToClaude({anchor:await comments.anchorFor(t),text:'SINCRONIZAR com os Pendentes de OP do Atom Gest (botão Atualizar): produção registada (Disponível), guias de remessa tiradas (Entregue) e OP novas.'});
+  try{await enviarClaude(t,'SINCRONIZAR com os Pendentes de OP do Atom Gest (botão Atualizar): produção registada (Disponível), guias de remessa tiradas (Entregue) e OP novas.');
     await db.doc('config/sync').set({...(syncInfo||{}),pedido:stamp()});await lerSync();t.textContent='Pedido enviado ✓'}
   catch(x){t.disabled=false;document.querySelectorAll('[data-synctxt]').forEach(y=>y.textContent='Não consegui enviar o pedido. Diz ao Claude na conversa.')}});
 function aplicarModo(){const G=modo==='gestao';
