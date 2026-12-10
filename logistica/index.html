@@ -150,6 +150,7 @@ dialog button{position:absolute;top:8px;right:8px}
 <div class="row"><div><label for="cliF">Cliente</label><select id="cliF"></select></div><div><label for="iProcOp">Procurar OF</label><input id="iProcOp" type="search" placeholder="OF, OP, cliente ou código"></div><div><label for="iOper">Operador</label><input id="iOper" list="dlOper" autocomplete="off"></div></div>
 <datalist id="dlOper"></datalist><datalist id="dlMaq"><option value="M1"><option value="M2"><option value="M3"><option value="M4"><option value="M5"></datalist>
 
+<div class="actions sync-g"><button class="btn blk sm" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub sync-g" data-synctxt="1"></p>
 <div id="ops"></div>
 <div class="empty" id="pEmpty">Nenhuma OP lançada.</div>
 <div class="msg" id="mProd"></div>
@@ -159,6 +160,7 @@ dialog button{position:absolute;top:8px;right:8px}
 <p class="sub">Entrada = peças das guias dos clientes. Saída = peças nas guias de remessa. Em casa = entrada menos saída. Conta-se em peças (cada peça pode levar vários estampados).</p>
 <div class="row"><div><label for="balCli">Cliente</label><select id="balCli"></select></div><div><label for="balDe">Movimentos de</label><input id="balDe" type="date"></div><div><label for="balAte">até</label><input id="balAte" type="date"></div></div>
 <div class="row"><div><label for="balQ">Procurar OF</label><input id="balQ" type="search" placeholder="OF, OP ou guia"></div><div><label class="chk" style="margin-top:34px"><input type="checkbox" id="balAll"> Mostrar OF já entregues</label></div></div>
+<div class="actions"><button class="btn blk" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub" data-synctxt="1"></p>
 <div id="balK"></div>
 <h2 style="font-size:19px">OF em casa</h2>
 <div class="scroll"><table class="bal"><thead><tr><th>OF</th><th>OP</th><th>Entrada</th><th>Peças</th><th>Produzidas</th><th>Saídas</th><th>Em casa</th></tr></thead><tbody id="balT"></tbody></table></div>
@@ -610,10 +612,20 @@ $('balT').addEventListener('click',async e=>{const t=e.target,m=$('mBal');
     if(b.casa-tot<=0)await db.doc('guias/'+g.id).update({estado:'fechada',estadoAntesRemessa:g.estado,atualizadaEm:stamp()});
     m.className='msg';m.textContent=`Saída registada: GR ${num}, ${tot} peças.${b.casa-tot<=0?' OF entregue.':''}`}catch(x){m.className='msg err';m.textContent='Não consegui guardar a saída.'}
 });
+
+let syncInfo=null;
+async function lerSync(){if(!db)return;try{const d=await db.doc('config/sync').get();syncInfo=d.exists?d.data():null}catch(e){}
+  const t=syncInfo?`Última atualização com o Atom Gest: ${esc(syncInfo.quando||'')}${syncInfo.nota?' · '+esc(syncInfo.nota):''}${syncInfo.pedido?` · <b>atualização pedida às ${esc(syncInfo.pedido)}</b>`:''}`:'Ainda sem atualizações automáticas com o Atom Gest.';
+  document.querySelectorAll('[data-synctxt]').forEach(x=>x.innerHTML=t)}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-sync]');if(!t||!db)return;t.disabled=true;
+  try{await comments.sendToClaude({anchor:await comments.anchorFor(t),text:'SINCRONIZAR com os Pendentes de OP do Atom Gest (botão Atualizar): produção registada (Disponível), guias de remessa tiradas (Entregue) e OP novas.'});
+    await db.doc('config/sync').set({...(syncInfo||{}),pedido:stamp()});await lerSync();t.textContent='Pedido enviado ✓'}
+  catch(x){t.disabled=false;document.querySelectorAll('[data-synctxt]').forEach(y=>y.textContent='Não consegui enviar o pedido. Diz ao Claude na conversa.')}});
 function aplicarModo(){const G=modo==='gestao';
   for(const k of ['tNova','tPend','tLista','tBal'])$(k).classList.toggle('hide',!G);
   $('modoTxt').textContent=G?'Modo gestão: vês quantidades da guia, validas registos e lanças guias.':'Modo produção: só registo do que foi feito.';
   $('bModo').textContent=G?'Passar a modo produção':'Entrar em modo gestão';$('bModoTop').textContent=G?'Sair do modo gestão':'Entrar em modo gestão';$('iPinG').style.display='none';
+  document.querySelectorAll('.sync-g').forEach(x=>x.classList.toggle('hide',!G));
   $('pIntro').textContent=G?'Compara o registado com a guia e valida. As diferenças pequenas são erro de contagem: fica a quantidade da guia.':'Regista aqui o que sai da máquina. Os registos ficam por validar até alguém os rever.';
   if(!G)show('prod');renderProd();}
 $('bModoTop').onclick=()=>{$('bModo').click();$('bModo').scrollIntoView({block:'center'});setTimeout(()=>{if($('iPinG').style.display!=='none')$('iPinG').focus()},300)};
@@ -625,7 +637,7 @@ $('bModo').onclick=async()=>{
 };
 function show(v){for(const [sec,k] of [['vNova','nova'],['vProd','prod'],['vBal','bal']])$(sec).classList.toggle('hide',v!==k);$('vLista').classList.toggle('hide',!(v==='pend'||v==='todas'));
   for(const [b,k] of [['tNova','nova'],['tPend','pend'],['tProd','prod'],['tLista','todas'],['tBal','bal']])$(b).setAttribute('aria-pressed',v===k);
-  if(v==='prod'){renderProd();return}if(v==='bal'){renderBal();return}
+  if(v==='prod'||v==='bal')lerSync();if(v==='prod'){renderProd();return}if(v==='bal'){renderBal();return}
   if(v!=='nova'){vista=v;$('hLista').textContent=v==='pend'?'Guias por lançar (até a OP estar lançada)':'Todas as guias';$('filt').classList.toggle('hide',v==='pend');renderList()}}
 $('tNova').onclick=()=>show('nova');$('tBal').onclick=()=>show('bal');$('tProd').onclick=()=>show('prod');$('tPend').onclick=()=>show('pend');$('tLista').onclick=()=>show('todas');
 
