@@ -187,7 +187,8 @@ dialog button{position:absolute;top:8px;right:8px}
 <div id="pinOv" style="display:none"><div class="box"><img src="logo.png" alt="Inovastamp"><h2>Logística</h2><label for="pinIn">PIN de entrada</label><input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password"><div class="actions"><button class="btn pri" id="pinBtn">Entrar</button></div><div class="msg" id="pinMsg"></div></div></div>
 <script>
 {
-const API='https://script.google.com/macros/s/AKfycbyAPdhQNksSc1g4IUzthMLuWpUJ_WmrwRTUwIy4saE6nluUXSQoveUCDelbPgZkh2o/exec';
+const API='https://script.google.com/macros/s/AKfycbyAPdhQNksSc1g4IUzthMLuWpUJ_WmrwRTUwIy4saE6nluUXSQoveUCDelbPgZkh2o/exec';window.LG_GH=true;
+addEventListener('DOMContentLoaded',()=>{const m0=document.getElementById('mLer');if(m0){const m=document.createElement('div');m0.after(m);m.className='note';m.textContent='Nesta versão a guia é lida pelo Claude: tira a foto e carrega em "Guardar guia". Não precisas de preencher nada. O Claude lê a foto e preenche os dados (vê os pedidos de hora a hora; se for urgente, diz-lhe na conversa).'}});
 let PIN=(()=>{try{return localStorage.getItem('lg_api_pin')||''}catch(e){return ''}})();
 async function call(fn,...args){
   const r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args:[PIN,...args]}),credentials:'omit',redirect:'follow'});
@@ -361,6 +362,7 @@ $('bSave').onclick=async()=>{
       notas:$('iNotas').value.trim(),estado:old?.estado||'por_lancar',op:old?.op||'',codigosCriados:old?.codigosCriados||'',notaLancamento:old?.notaLancamento||''};
     await db.doc('guias/'+id).set(doc);
     clearForm();m.textContent='Guia guardada. Está no separador "Por lançar".';
+    if(window.LG_GH&&!old&&!doc.linhas.length&&doc.fotosGuia.length){try{await enviarClaude($('bSave'),`LER GUIA: guia ${doc.numeroGuia||'s/ nº'} (id ${id}) guardada só com foto(s) ${doc.fotosGuia.join(', ')}. Ler a foto e preencher cliente, nº, datas e linhas (OF, códigos, cor, tamanhos, quantidades). Se faltarem códigos, propor (estado proposta).`);m.textContent='Guia guardada. O Claude vai ler a foto e preencher os dados. Depois aparece em "Por lançar" para lançares a OP.'}catch(x){}}
   }catch(e){m.className='msg err';m.textContent='Não consegui guardar. Verifica a rede e tenta de novo.'}
   $('bSave').disabled=false;
 };
