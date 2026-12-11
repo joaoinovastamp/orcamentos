@@ -369,6 +369,9 @@ $('bSave').onclick=async()=>{
       tipo:$('iTipo').value||'OP',notas:$('iNotas').value.trim(),estado:old?.estado||'por_lancar',op:old?.op||'',codigosCriados:old?.codigosCriados||'',notaLancamento:old?.notaLancamento||''};
     await db.doc('guias/'+id).set(doc);
     clearForm();m.textContent=`Guia ${doc.tipo==='OA'?'de amostras':'de produção'} guardada. Está no separador "Por lançar".`;
+    if(!old&&doc.linhas.length&&doc.linhas.some(l=>!l.codigo)){try{const lt=doc.linhas.map((l,i)=>`${i+1}) código cliente ${l.codigoCliente||'—'} | ${l.descricao||''} | ${l.parte||''} | OF ${l.ordemFabrico||'—'} | ${l.quantidade??'?'}${l.codigo?' | código '+l.codigo:''}`).join('; ');
+      await enviarClaude($('bSave'),`PREPARAR ${TD(doc)} (procurar os códigos no Atom Gest): guia ${doc.numeroGuia||'s/ nº'} de ${doc.cliente||'?'} (id ${id}). Linhas: ${lt}. O "Código" da guia do cliente = V/Ref do estampado no Atom Gest; procurar também nas OP/OA antigas. Pôr a proposta na app (estado proposta).`);
+      await db.doc('guias/'+id).update({estado:'a_preparar',atualizadaEm:stamp()});m.textContent=`Guia ${doc.tipo==='OA'?'de amostras':'de produção'} guardada. O Claude vai procurar os códigos no Atom Gest e depois só tens de confirmar e lançar.`}catch(x){}}
     if(window.LG_GH&&!old&&!doc.linhas.length&&doc.fotosGuia.length){try{await enviarClaude($('bSave'),`LER GUIA${doc.tipo==='OA'?' DE AMOSTRAS (OA)':''}: guia ${doc.numeroGuia||'s/ nº'} (id ${id}) guardada só com foto(s) ${doc.fotosGuia.join(', ')}. Ler a foto e preencher cliente, nº, datas e linhas (OF, códigos, cor, tamanhos, quantidades). Se faltarem códigos, propor (estado proposta).`);m.textContent='Guia guardada. O Claude vai ler a foto e preencher os dados. Depois aparece em "Por lançar" para lançares a OP.'}catch(x){}}
   }catch(e){m.className='msg err';m.textContent='Não consegui guardar. Verifica a rede e tenta de novo.'}
   $('bSave').disabled=false;
