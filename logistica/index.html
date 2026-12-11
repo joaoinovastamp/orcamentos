@@ -510,6 +510,7 @@ function renderProd(){
         <div class="actions"><button class="btn pri" data-savr="1">Guardar registo</button>${G?'<button class="btn" data-fillart="1">Preencher com a guia</button>':''}<button class="btn" data-closer="1">Cancelar</button></div></div>`
       :`<div class="actions"><button class="btn blk sm" data-openr="1">Registar produção</button></div>`}</div>`}).join('')}
     ${G&&exp&&g.estado!=='producao'&&g.estadoProducao!=='a_registar'&&totF<totG?`<div class="actions"><button class="btn blk" data-fillg="1">✓ Validar quantidades da guia (todos os artigos)</button></div>`:''}
+    ${G&&exp&&g.estado==='producao'?(g.grPedida?`<p class="sub"><b>Guia de remessa pedida ao Claude (${esc(g.grPedida)}).</b></p>`:`<div class="actions"><button class="btn pri" data-pedgrp="1">Pedir guia de remessa (GR) no Atom Gest</button></div>`):''}
     ${G&&exp&&regs.length&&rasc&&g.estado!=='producao'?`<div class="actions"><button class="btn pri" data-valp="${esc(g.id)}">Validar ${rasc} registo(s) e pedir registo no Atom Gest</button></div>`:''}
     </div>`}).join('');
 }
@@ -523,6 +524,15 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
   if(t.dataset.openr){prodOpen=gid+'|'+ai;renderProd();return}
   if(t.dataset.closer){prodOpen=null;renderProd();return}
   if(t.dataset.fillart){artEl.querySelectorAll('[data-c]').forEach(i=>{const pd=i.parentElement.querySelector('.pd');const n=pd?parseInt(pd.textContent.replace(/\D/g,''),10):0;i.value=n>0?n:''});m.className='msg';m.textContent='Preenchido com o que falta da guia. Confirma e carrega em Guardar registo.';return}
+  if(t.dataset.pedgrp){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Carrega outra vez para pedir a GR';return}
+    const b=balOP(g),arts=artigosDe(g),n=b?Math.max(0,b.prod-b.sai):0;
+    if(!n){m.className='msg err';m.textContent='Não há peças por sair nesta OF.';return}
+    t.disabled=true;
+    try{await enviarClaude(opEl,`TIRAR GUIA DE REMESSA no Atom Gest: OP ${g.op}, OF ${OFde(g)}, cliente ${g.cliente} (guia ${g.numeroGuia||'—'}, id ${g.id}). Tudo o que está Disponível (produção registada): ${n} peças; artigos ${arts.map(a=>a.codigo).join(', ')}. Depois de certificada, registar a saída na app (coleção remessas) com o nº da GR.`);
+      await db.doc('guias/'+gid).update({grPedida:stamp(),atualizadaEm:stamp()});
+      m.className='msg';m.textContent='GR pedida. O Claude tira a guia de remessa no Atom Gest e lança a saída no Balanço.'}
+    catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}
+    return}
   if(t.dataset.fillg){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Carrega outra vez: regista tudo o que falta da guia e pede o registo no Atom Gest';return}
     t.disabled=true;const arts=artigosDe(g);let n=0;
     try{
