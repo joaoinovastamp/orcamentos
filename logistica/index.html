@@ -507,8 +507,9 @@ function renderProd(){
       ${rs.map(r=>`<div class="reg"><span>${esc(r.data)} · ${esc(r.maquina||'s/ máquina')} · ${esc(r.operador||'')} · <b>${somaReg(r)}</b> peças${r.validado?' · ✓ validado':' · por validar'}</span>${r.validado?'':`<button class="btn sm" data-delr="${esc(r.id)}">Apagar</button>`}</div>`).join('')}
       ${aberto?`<div class="form"><div class="row"><div><label>Máquina</label><input data-maq list="dlMaq" value="${esc(g.maquina||ls_get('lg_maq')||'')}"></div></div>
         ${a.grid.map(c=>`<div class="scroll"><table class="gr"><thead><tr><th>${esc(c.cor)}</th>${c.sz.map(x=>`<th>${esc(x[0])}</th>`).join('')}</tr></thead><tbody><tr><td>Feitas</td>${c.sz.map(x=>`<td><input inputmode="numeric" data-c="${esc(c.cor)}" data-t="${esc(x[0])}">${G?`<div class="pd">falta ${Math.max(0,x[1]-feitoCT(c.cor,x[0]))}</div>`:''}</td>`).join('')}</tr></tbody></table></div>`).join('')}
-        <div class="actions"><button class="btn pri" data-savr="1">Guardar registo</button><button class="btn" data-closer="1">Cancelar</button></div></div>`
+        <div class="actions"><button class="btn pri" data-savr="1">Guardar registo</button>${G?'<button class="btn" data-fillart="1">Preencher com a guia</button>':''}<button class="btn" data-closer="1">Cancelar</button></div></div>`
       :`<div class="actions"><button class="btn blk sm" data-openr="1">Registar produção</button></div>`}</div>`}).join('')}
+    ${G&&exp&&g.estado!=='producao'&&g.estadoProducao!=='a_registar'&&totF<totG?`<div class="actions"><button class="btn blk" data-fillg="1">✓ Validar quantidades da guia (todos os artigos)</button></div>`:''}
     ${G&&exp&&regs.length&&rasc&&g.estado!=='producao'?`<div class="actions"><button class="btn pri" data-valp="${esc(g.id)}">Validar ${rasc} registo(s) e pedir registo no Atom Gest</button></div>`:''}
     </div>`}).join('');
 }
@@ -521,6 +522,23 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
   if(t.dataset.tog){prodExp.has(gid)?prodExp.delete(gid):prodExp.add(gid);renderProd();return}
   if(t.dataset.openr){prodOpen=gid+'|'+ai;renderProd();return}
   if(t.dataset.closer){prodOpen=null;renderProd();return}
+  if(t.dataset.fillart){artEl.querySelectorAll('[data-c]').forEach(i=>{const pd=i.parentElement.querySelector('.pd');const n=pd?parseInt(pd.textContent.replace(/\D/g,''),10):0;i.value=n>0?n:''});m.className='msg';m.textContent='Preenchido com o que falta da guia. Confirma e carrega em Guardar registo.';return}
+  if(t.dataset.fillg){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Carrega outra vez: regista tudo o que falta da guia e pede o registo no Atom Gest';return}
+    t.disabled=true;const arts=artigosDe(g);let n=0;
+    try{
+      for(let i=0;i<arts.length;i++){const a=arts[i],rs=registos.filter(r=>r.guiaId===gid&&r.artigo===i);const qtd={};let tot=0;
+        for(const c of a.grid)for(const x of c.sz){const f=rs.reduce((s,r)=>s+(+(r.qtd?.[c.cor]?.[x[0]])||0),0),fal=Math.max(0,(+x[1]||0)-f);if(fal>0){(qtd[c.cor]=qtd[c.cor]||{})[x[0]]=fal;tot+=fal}}
+        if(!tot)continue;const id='r'+Date.now().toString(36)+i;
+        const reg={id,guiaId:gid,op:g.op||'',artigo:i,codigo:a.codigo,maquina:g.maquina||ls_get('lg_maq')||'',operador:'Quantidades da guia',data:stamp(),qtd,total:tot,validado:false};
+        await db.doc('registos/'+id).set(reg);if(!registos.some(r=>r.id===id))registos.push(reg);n++}
+      const regs=registos.filter(r=>r.guiaId===gid&&!r.validado);
+      const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}`}).join('; ');
+      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: OP ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Máquina ${g.maquina||'por indicar'}. Quantidades da guia validadas pelo botão. Registos na coleção "registos" da app.`);
+      for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
+      await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
+      m.className='msg';m.textContent=`Quantidades da guia validadas (${n} artigo(s)). O Claude vai registar a produção no Atom Gest.`;
+    }catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui concluir. Diz ao Claude na conversa.'}
+    return}
   if(t.dataset.savr){const qtd={};let tot=0;artEl.querySelectorAll('[data-c]').forEach(i=>{const n=parseInt(i.value,10);if(n>0){(qtd[i.dataset.c]=qtd[i.dataset.c]||{})[i.dataset.t]=n;tot+=n}});
     if(!tot){m.className='msg err';m.textContent='Escreve pelo menos uma quantidade.';return}
     const maq=artEl.querySelector('[data-maq]').value.trim(),oper=$('iOper').value.trim();ls_set('lg_maq',maq);
