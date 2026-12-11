@@ -96,6 +96,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .bar.over i{background:var(--warn)}
 table.gr{border-collapse:collapse;margin:8px 0;font-size:15px}table.gr th,table.gr td{padding:4px;text-align:center}table.gr th:first-child,table.gr td:first-child{text-align:left;white-space:nowrap}
+span.oab{background:#1d4ed8;color:#fff;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:700;letter-spacing:.5px}
 table.gr input{width:64px;min-height:44px;padding:6px;text-align:right}table.gr .pd{font-size:12px;color:var(--mut)}
 .reg{font-size:14px;border-top:1px dashed var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .diff{color:var(--warn);font-weight:700}
@@ -131,6 +132,7 @@ dialog button{position:absolute;top:8px;right:8px}
 <div><label for="iNum">Nº da guia</label><input id="iNum" inputmode="text"></div>
 <div><label for="iData">Data da guia</label><input id="iData" type="date"></div>
 <div><label for="iEnt">Entrega acordada</label><input id="iEnt" type="date"></div>
+<div><label for="iTipo">Tipo de guia</label><select id="iTipo"><option value="OP">Produção (OP)</option><option value="OA">Amostras (OA)</option></select></div>
 </div>
 <datalist id="dlCli"><option value="Margem Exigente"><option value="Anglotex"></datalist>
 
@@ -147,7 +149,7 @@ dialog button{position:absolute;top:8px;right:8px}
 <section id="vProd" class="hide">
 <h2>Produção: OP digitais</h2>
 <p class="sub" id="pIntro">Regista aqui o que sai da máquina. Os registos ficam por validar até alguém os rever.</p>
-<div class="row"><div><label for="cliF">Cliente</label><select id="cliF"></select></div><div><label for="iProcOp">Procurar OF</label><input id="iProcOp" type="search" placeholder="OF, OP, cliente ou código"></div><div><label for="iOper">Operador</label><input id="iOper" list="dlOper" autocomplete="off"></div></div>
+<div class="row"><div><label for="cliF">Cliente</label><select id="cliF"></select></div><div><label for="iProcOp">Procurar OF</label><input id="iProcOp" type="search" placeholder="OF, OP, cliente ou código"></div><div><label for="tipoF">Tipo</label><select id="tipoF"><option value="">OP e OA</option><option value="OP">Só OP (produção)</option><option value="OA">Só OA (amostras)</option></select></div><div><label for="iOper">Operador</label><input id="iOper" list="dlOper" autocomplete="off"></div></div>
 <datalist id="dlOper"></datalist><datalist id="dlMaq"><option value="M1"><option value="M2"><option value="M3"><option value="M4"><option value="M5"></datalist>
 
 <div class="actions sync-g"><button class="btn blk sm" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub sync-g" data-synctxt="1"></p>
@@ -230,6 +232,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${today()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const TD=g=>g&&g.tipo==='OA'?'OA':'OP';
 const ESTADOS={por_lancar:'RECEBIDA',duvida:'COM DÚVIDA',a_preparar:'A PROPOR CÓDIGOS',proposta:'CONFIRMAR CÓDIGOS',a_lancar:'A LANÇAR OP',lancada:'OP LANÇADA',producao:'PRODUÇÃO REGISTADA',fechada:'GUIA DE REMESSA'};
 const ETAPA={por_lancar:1,duvida:1,a_preparar:1,proposta:1,a_lancar:2,lancada:3,producao:4,fechada:5};
 const ETAPAS=['Recebida','Códigos','OP','Produção','Remessa'];
@@ -359,25 +362,25 @@ $('bSave').onclick=async()=>{
     const doc={id,criadaEm:old?.criadaEm||stamp(),atualizadaEm:stamp(),cliente:$('iCli').value.trim(),numeroGuia:$('iNum').value.trim(),dataGuia:$('iData').value,dataEntrega:$('iEnt').value,
       fotosGuia:fotos.map(f=>f.id),
       linhas:linhas.filter(l=>l.ref||l.quantidade||l.descricao||l.foto).map(l=>({ordemFabrico:l.ordemFabrico.trim(),codigoCliente:l.codigoCliente.trim(),ref:l.ref.trim(),descricao:l.descricao.trim(),parte:l.parte.trim(),cor:l.cor.trim(),tamanhos:l.tamanhos.trim(),quantidade:l.quantidade===''?null:Number(String(l.quantidade).replace(',','.'))||l.quantidade,codigo:l.semCodigo?'':l.codigo.trim(),semCodigo:!!l.semCodigo,fotoEstampado:l.foto?.id||null})),
-      notas:$('iNotas').value.trim(),estado:old?.estado||'por_lancar',op:old?.op||'',codigosCriados:old?.codigosCriados||'',notaLancamento:old?.notaLancamento||''};
+      tipo:$('iTipo').value||'OP',notas:$('iNotas').value.trim(),estado:old?.estado||'por_lancar',op:old?.op||'',codigosCriados:old?.codigosCriados||'',notaLancamento:old?.notaLancamento||''};
     await db.doc('guias/'+id).set(doc);
     clearForm();m.textContent='Guia guardada. Está no separador "Por lançar".';
-    if(window.LG_GH&&!old&&!doc.linhas.length&&doc.fotosGuia.length){try{await enviarClaude($('bSave'),`LER GUIA: guia ${doc.numeroGuia||'s/ nº'} (id ${id}) guardada só com foto(s) ${doc.fotosGuia.join(', ')}. Ler a foto e preencher cliente, nº, datas e linhas (OF, códigos, cor, tamanhos, quantidades). Se faltarem códigos, propor (estado proposta).`);m.textContent='Guia guardada. O Claude vai ler a foto e preencher os dados. Depois aparece em "Por lançar" para lançares a OP.'}catch(x){}}
+    if(window.LG_GH&&!old&&!doc.linhas.length&&doc.fotosGuia.length){try{await enviarClaude($('bSave'),`LER GUIA${doc.tipo==='OA'?' DE AMOSTRAS (OA)':''}: guia ${doc.numeroGuia||'s/ nº'} (id ${id}) guardada só com foto(s) ${doc.fotosGuia.join(', ')}. Ler a foto e preencher cliente, nº, datas e linhas (OF, códigos, cor, tamanhos, quantidades). Se faltarem códigos, propor (estado proposta).`);m.textContent='Guia guardada. O Claude vai ler a foto e preencher os dados. Depois aparece em "Por lançar" para lançares a OP.'}catch(x){}}
   }catch(e){m.className='msg err';m.textContent='Não consegui guardar. Verifica a rede e tenta de novo.'}
   $('bSave').disabled=false;
 };
-function clearForm(){fotos=[];linhas=[];editId=null;$('iCli').value=$('iNum').value=$('iNotas').value=$('iEnt').value='';$('iData').value=today();$('editInfo').classList.add('hide');$('mLer').textContent='';renderFotos();renderLines()}
+function clearForm(){fotos=[];linhas=[];editId=null;$('iCli').value=$('iNum').value=$('iNotas').value=$('iEnt').value='';$('iData').value=today();$('iTipo').value='OP';$('editInfo').classList.add('hide');$('mLer').textContent='';renderFotos();renderLines()}
 $('bClear').onclick=()=>{clearForm();$('mSave').textContent=''};
 
 function openGuia(g){
   editId=g.id;fotos=(g.fotosGuia||[]).map(id=>({id}));
   linhas=(g.linhas||[]).map(l=>({...blankLine(),...l,quantidade:l.quantidade==null?'':String(l.quantidade),foto:l.fotoEstampado?{id:l.fotoEstampado}:null}));
-  $('iCli').value=g.cliente||'';$('iNum').value=g.numeroGuia||'';$('iData').value=g.dataGuia||'';$('iEnt').value=g.dataEntrega||'';$('iNotas').value=g.notas||'';
+  $('iCli').value=g.cliente||'';$('iNum').value=g.numeroGuia||'';$('iData').value=g.dataGuia||'';$('iEnt').value=g.dataEntrega||'';$('iNotas').value=g.notas||'';$('iTipo').value=g.tipo||'OP';
   const info=$('editInfo');info.classList.remove('hide');
   info.innerHTML=`<b>A editar guia ${esc(g.numeroGuia||'sem nº')}</b> · <span class="stamp s-${esc(g.estado)}">${esc(ESTADOS[g.estado]||g.estado)}</span>`+
-   (g.op?`<br>OP no Atom Gest: <b>${esc(g.op)}</b>`:'')+(g.codigosCriados?`<br>Códigos criados: <b>${esc(g.codigosCriados)}</b>`:'')+(g.notaLancamento?`<br>${esc(g.notaLancamento)}`:'')+
+   (g.op?`<br>${TD(g)} no Atom Gest: <b>${esc(g.op)}</b>`:'')+(g.codigosCriados?`<br>Códigos criados: <b>${esc(g.codigosCriados)}</b>`:'')+(g.notaLancamento?`<br>${esc(g.notaLancamento)}`:'')+
    propostaHtml(g)+
-   `<div class="actions">${(g.estado==='por_lancar'||g.estado==='duvida')&&temCodigos(g)?`<button class="btn sm pri" data-direto="${esc(g.id)}">Lançar OP no Atom Gest</button>`:g.estado==='por_lancar'||g.estado==='duvida'?`<button class="btn sm pri" data-lan="${esc(g.id)}">Preparar OP: propor códigos</button>`:''}<button class="btn sm" data-st="duvida">Marcar com dúvida</button><button class="btn sm" data-st="por_lancar">Voltar a por lançar</button><button class="btn sm" data-rmg="1">Apagar guia</button></div>`;
+   `<div class="actions">${(g.estado==='por_lancar'||g.estado==='duvida')&&temCodigos(g)?`<button class="btn sm pri" data-direto="${esc(g.id)}">Lançar ${TD(g)} no Atom Gest</button>`:g.estado==='por_lancar'||g.estado==='duvida'?`<button class="btn sm pri" data-lan="${esc(g.id)}">Preparar ${TD(g)}: propor códigos</button>`:''}<button class="btn sm" data-st="duvida">Marcar com dúvida</button><button class="btn sm" data-st="por_lancar">Voltar a por lançar</button><button class="btn sm" data-rmg="1">Apagar guia</button></div>`;
   $('mSave').textContent='';renderFotos();renderLines();show('nova');window.scrollTo(0,0);
 }
 function propostaHtml(g){
@@ -420,12 +423,12 @@ function renderList(){
   if(!v.length)$('lEmpty').textContent=vista==='pend'?'Nenhuma guia por lançar.':'Nada aqui.';
   $('list').innerHTML=v.map(g=>{const nc=(g.linhas||[]).filter(l=>l.semCodigo).length,q=(g.linhas||[]).reduce((s,l)=>s+(+l.quantidade||0),0);
     return `<li class="item" data-id="${esc(g.id)}">${g.fotosGuia?.[0]?`<img src="/_blob/${esc(g.fotosGuia[0])}" alt="">`:'<span class="ph"></span>'}
-    <div><h3>${esc(g.cliente||'Cliente por indicar')} · Guia ${esc(g.numeroGuia||'s/ nº')}</h3>
-    <p>${(g.linhas||[]).length} artigo(s), ${q} peças${nc?` · <b style="color:var(--red)">${nc} sem código</b>`:''}${g.op?` · <b style="color:var(--red);font-size:18px">OP ${esc(g.op)}</b>`:''}</p>
+    <div><h3>${TD(g)==='OA'?'<span class="oab">AMOSTRAS</span> ':''}${esc(g.cliente||'Cliente por indicar')} · Guia ${esc(g.numeroGuia||'s/ nº')}</h3>
+    <p>${(g.linhas||[]).length} artigo(s), ${q} peças${nc?` · <b style="color:var(--red)">${nc} sem código</b>`:''}${g.op?` · <b style="color:var(--red);font-size:18px">${TD(g)} ${esc(g.op)}</b>`:''}</p>
     <p>Recebida ${esc(g.criadaEm||'')}${g.dataEntrega?` · entrega ${esc(g.dataEntrega.split('-').reverse().join('/'))}`:''}</p></div>
     <span class="stamp s-${esc(g.estado)}">${esc(ESTADOS[g.estado]||g.estado)}</span>
     ${stepsHtml(g)}
-    ${(g.estado==='por_lancar'||g.estado==='duvida')&&temCodigos(g)?`<button class="btn sm pri go" data-direto="${esc(g.id)}">Lançar OP no Atom Gest</button>`:g.estado==='por_lancar'||g.estado==='duvida'?`<button class="btn sm pri go" data-go="${esc(g.id)}">Preparar OP: propor códigos</button>`:g.estado==='proposta'?`<button class="btn sm pri go" data-ver="${esc(g.id)}">Ver e confirmar códigos</button>`:''}</li>`}).join('');
+    ${(g.estado==='por_lancar'||g.estado==='duvida')&&temCodigos(g)?`<button class="btn sm pri go" data-direto="${esc(g.id)}">Lançar ${TD(g)} no Atom Gest</button>`:g.estado==='por_lancar'||g.estado==='duvida'?`<button class="btn sm pri go" data-go="${esc(g.id)}">Preparar ${TD(g)}: propor códigos</button>`:g.estado==='proposta'?`<button class="btn sm pri go" data-ver="${esc(g.id)}">Ver e confirmar códigos</button>`:''}</li>`}).join('');
 }
 $('list').onclick=e=>{if(e.target.dataset.go){pedir(e.target.dataset.go,e.target,'preparar');return}
   if(e.target.dataset.direto){diretoLancar(e.target.dataset.direto,e.target);return}const li=e.target.closest('.item');if(li){const g=guias.find(x=>x.id===li.dataset.id);if(g){openGuia(g);if(e.target.dataset.ver)setTimeout(()=>$('propT')?.scrollIntoView({block:'start'}),50)}}};
@@ -448,14 +451,14 @@ async function pedir(id,btn,tipo,gx){
   btn.disabled=true;m.className='msg';m.textContent='A enviar o pedido ao Claude…';
   const linhasTxt=(g.linhas||[]).map((l,i)=>`${i+1}) ${l.codigo||'sem V.Ref'} | ${l.descricao||''} | ${l.parte||''} | ${l.quantidade??'?'}`).join('; ');
   const texto=tipo==='preparar'
-    ?`PREPARAR OP (propor códigos): guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Linhas: ${linhasTxt}. Propor o código Atom Gest de cada linha na app (campo proposta) e pôr a guia em "proposta".`
-    :`LANÇAR OP com os códigos confirmados: guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Códigos: ${(g.proposta||[]).map(p=>`${p.codigo}${p.novo?' (NOVO)':''} x ${p.quantidade}`).join('; ')}.${g.respostaHugo?' Notas do Hugo: '+g.respostaHugo:''}`;
+    ?`PREPARAR ${TD(g)} (propor códigos): guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Linhas: ${linhasTxt}. Propor o código Atom Gest de cada linha na app (campo proposta) e pôr a guia em "proposta".`
+    :`LANÇAR ${TD(g)==='OA'?'OA (ORDEM DE AMOSTRAS, não OP)':'OP'} com os códigos confirmados: guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Códigos: ${(g.proposta||[]).map(p=>`${p.codigo}${p.novo?' (NOVO)':''} x ${p.quantidade}`).join('; ')}.${g.respostaHugo?' Notas do Hugo: '+g.respostaHugo:''}`;
   try{
     const via=await enviarClaude(btn.closest('.item')||btn,texto);
     await db.doc('guias/'+id).update({estado:tipo==='preparar'?'a_preparar':'a_lancar',atualizadaEm:stamp()});
     if(editId){clearForm();show('pend')}
-    $('mLista').className='msg';$('mLista').textContent=(tipo==='preparar'?'Pedido enviado. O Claude vai propor os códigos e avisa quando estiverem prontos para confirmares.':'Confirmado. O Claude vai lançar a OP.')+(via==='fila'?' (Fica na fila: o Claude vê os pedidos de hora a hora.)':'');
-  }catch(e){btn.disabled=false;delete btn.dataset.sure;btn.textContent=tipo==='preparar'?'Preparar OP: propor códigos':'Lançar OP no Atom Gest';m.className='msg err';
+    $('mLista').className='msg';$('mLista').textContent=(tipo==='preparar'?'Pedido enviado. O Claude vai propor os códigos e avisa quando estiverem prontos para confirmares.':'Confirmado. O Claude vai lançar a '+TD(g)+'.')+(via==='fila'?' (Fica na fila: o Claude vê os pedidos de hora a hora.)':'');
+  }catch(e){btn.disabled=false;delete btn.dataset.sure;btn.textContent=tipo==='preparar'?'Preparar '+TD(g)+': propor códigos':'Lançar '+TD(g)+' no Atom Gest';m.className='msg err';
     m.textContent=e&&e.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude. Tenta outra vez.':'Não consegui enviar o pedido ao Claude daqui. Diz-lhe na conversa: guia '+(g.numeroGuia||'')+'.'}
 }
 function parseTam(l){
@@ -481,7 +484,7 @@ function cliKey(c){const w=String(c||'').trim().split(/[\s,.-]+/)[0].toUpperCase
 function renderProd(){
   const q=($('iProcOp').value||'').trim().toLowerCase();
   const G=modo==='gestao';
-  const todas=guias.filter(g=>g.estado==='lancada'||g.estado==='producao');
+  const tf=$('tipoF').value;const todas=guias.filter(g=>g.estado==='lancada'||g.estado==='producao').filter(g=>!tf||TD(g)===tf);
   const tot=g=>{const a=artigosDe(g).reduce((s,x)=>s+x.quantidade,0),f=registos.filter(r=>r.guiaId===g.id).reduce((s,r)=>s+somaReg(r),0);return{a,f}};
   const cls={};for(const g of todas){const k=cliKey(g.cliente);(cls[k]=cls[k]||{n:0,p:0,f:0}).n++;const t=tot(g);cls[k].p+=t.a;cls[k].f+=t.f}
   const ks=Object.keys(cls).sort((a,b)=>cls[b].n-cls[a].n);
@@ -495,7 +498,7 @@ function renderProd(){
     const rasc=regs.filter(r=>!r.validado).length;
     const exp=so||prodExp.has(g.id),totG=arts.reduce((s,a)=>s+a.quantidade,0),totF=regs.reduce((s,r)=>s+somaReg(r),0);
     const ofs=[...new Set((g.linhas||[]).map(l=>l.ordemFabrico).filter(Boolean))].join(' / ');
-    return cab+`<div class="op" data-g="${esc(g.id)}"><div class="ophd" data-tog="1"><div class="ofn" data-tog="1"><small data-tog="1">OF</small>${esc(ofs||'—')}</div><span class="opn" data-tog="1"><small data-tog="1">OP</small><span data-tog="1">${esc(g.op||'?')}</span></span>${g.maquina?`<span class="maqb" data-tog="1">${esc(MAQ[g.maquina]||g.maquina)}</span>`:''}${G?`<div class="pcs" data-tog="1"><b data-tog="1">${totG}</b> peças${totF?` · ${totF} registadas`:''}</div>`:''}</div>
+    return cab+`<div class="op" data-g="${esc(g.id)}"><div class="ophd" data-tog="1"><div class="ofn" data-tog="1"><small data-tog="1">OF</small>${esc(ofs||'—')}</div><span class="opn" data-tog="1"><small data-tog="1">${TD(g)}</small><span data-tog="1">${esc(g.op||'?')}</span></span>${g.maquina?`<span class="maqb" data-tog="1">${esc(MAQ[g.maquina]||g.maquina)}</span>`:''}${G?`<div class="pcs" data-tog="1"><b data-tog="1">${totG}</b> peças${totF?` · ${totF} registadas`:''}</div>`:''}</div>
     <p class="sub" data-tog="1" style="cursor:pointer"><b style="color:var(--ink);font-size:17px">${esc(cliKey(g.cliente))}</b> · ${arts.length} artigo(s)${G?` · ${totF} de ${totG} peças${rasc?` · <b style="color:var(--red)">${rasc} por validar</b>`:''}`:''}${g.numeroGuia?` · guia ${esc(g.numeroGuia)}`:''}${(g.linhas||[])[0]?.ref?` · modelo ${esc(g.linhas[0].ref)}`:''}${g.dataEntrega?` · entrega <b>${esc(g.dataEntrega.split('-').reverse().join('/'))}</b>`:''}${g.estado==='producao'?' · <b>produção registada no Atom Gest</b>':g.estadoProducao==='a_registar'?' · <b>validada, a registar no Atom Gest</b>':''} · <b>${exp?'▲ fechar':'▼ abrir'}</b></p>
     ${!exp?'':G?`<div class="row" style="max-width:420px"><div><label>Máquina onde vai ser feita</label><select data-setmaq="1"><option value="">Por decidir</option>${Object.entries(MAQ).map(([k,v])=>`<option value="${k}"${g.maquina===k?' selected':''}>${v}</option>`).join('')}</select></div></div>`:g.maquina?'':'<p class="sub">Máquina ainda por decidir.</p>'}
     ${!exp?'':arts.map((a,i)=>{const rs=regs.filter(r=>r.artigo===i),feito=rs.reduce((s,r)=>s+somaReg(r),0),pct=a.quantidade?Math.min(100,Math.round(feito/a.quantidade*100)):0,dif=feito-a.quantidade;
@@ -516,7 +519,7 @@ function renderProd(){
 }
 $('iProcOp').addEventListener('input',()=>renderProd());
 $('ops').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.setmaq||!db)return;const gid=t.closest('.op').dataset.g;try{await db.doc('guias/'+gid).update({maquina:t.value,atualizadaEm:stamp()});$('mProd').className='msg';$('mProd').textContent=t.value?`OP atribuída à ${MAQ[t.value]}.`:'Máquina por decidir.'}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui guardar a máquina.'}});
-$('cliF').onchange=e=>{prodCli=e.target.value;renderProd()};
+$('cliF').onchange=e=>{prodCli=e.target.value;renderProd()};$('tipoF').onchange=()=>renderProd();
 function ls_get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ls_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op');if(!opEl||!db)return;const gid=opEl.dataset.g,g=guias.find(x=>x.id===gid);const artEl=t.closest('.art'),ai=artEl?+artEl.dataset.a:-1;const m=$('mProd');
@@ -528,7 +531,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
     const b=balOP(g),arts=artigosDe(g),n=b?Math.max(0,b.prod-b.sai):0;
     if(!n){m.className='msg err';m.textContent='Não há peças por sair nesta OF.';return}
     t.disabled=true;
-    try{await enviarClaude(opEl,`TIRAR GUIA DE REMESSA no Atom Gest: OP ${g.op}, OF ${OFde(g)}, cliente ${g.cliente} (guia ${g.numeroGuia||'—'}, id ${g.id}). Tudo o que está Disponível (produção registada): ${n} peças; artigos ${arts.map(a=>a.codigo).join(', ')}. Depois de certificada, registar a saída na app (coleção remessas) com o nº da GR.`);
+    try{await enviarClaude(opEl,`TIRAR GUIA DE REMESSA no Atom Gest: ${TD(g)} ${g.op}, OF ${OFde(g)}, cliente ${g.cliente} (guia ${g.numeroGuia||'—'}, id ${g.id}). Tudo o que está Disponível (produção registada): ${n} peças; artigos ${arts.map(a=>a.codigo).join(', ')}. Depois de certificada, registar a saída na app (coleção remessas) com o nº da GR.`);
       await db.doc('guias/'+gid).update({grPedida:stamp(),atualizadaEm:stamp()});
       m.className='msg';m.textContent='GR pedida. O Claude tira a guia de remessa no Atom Gest e lança a saída no Balanço.'}
     catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}
@@ -543,7 +546,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
         await db.doc('registos/'+id).set(reg);if(!registos.some(r=>r.id===id))registos.push(reg);n++}
       const regs=registos.filter(r=>r.guiaId===gid&&!r.validado);
       const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}`}).join('; ');
-      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: OP ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Máquina ${g.maquina||'por indicar'}. Quantidades da guia validadas pelo botão. Registos na coleção "registos" da app.`);
+      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Máquina ${g.maquina||'por indicar'}. Quantidades da guia validadas pelo botão. Registos na coleção "registos" da app.`);
       for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
       await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
       m.className='msg';m.textContent=`Quantidades da guia validadas (${n} artigo(s)). O Claude vai registar a produção no Atom Gest.`;
@@ -563,7 +566,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
     const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}${f>a.quantidade?` (+${f-a.quantidade} a mais)`:f<a.quantidade?` (faltam ${a.quantidade-f})`:''}`}).join('; ');
     t.disabled=true;
     try{
-      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: OP ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Registos validados na coleção "registos" da app.`);
+      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Registos validados na coleção "registos" da app.`);
       for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
       await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
       m.className='msg';m.textContent='Validado. O Claude vai registar a produção no Atom Gest.';
@@ -606,7 +609,7 @@ function renderBal(){
   let ult='';
   $('balT').innerHTML=rows.map(g=>{const b=B.get(g.id),ck=cliKey(g.cliente),cab=!cli&&ck!==ult?`<tr><td colspan="7" style="font-weight:800;font-size:18px;padding-top:16px">${esc(ck)}</td></tr>`:'';ult=ck;
     const open=balOpen===g.id;
-    return cab+`<tr data-bg="${esc(g.id)}"><td class="of">${esc(OFde(g))}</td><td>${esc(g.op)}</td><td>${dPT(g.dataGuia)}</td><td>${fmtN(b.ent)}</td><td>${fmtN(b.prod)}</td><td>${fmtN(b.sai)}</td><td class="ec">${fmtN(b.casa)}</td></tr>`+(open?`<tr class="det"><td colspan="7">${balDet(g,b)}</td></tr>`:'')}).join('');
+    return cab+`<tr data-bg="${esc(g.id)}"><td class="of">${esc(OFde(g))}</td><td>${TD(g)==="OA"?"OA ":""}${esc(g.op)}</td><td>${dPT(g.dataGuia)}</td><td>${fmtN(b.ent)}</td><td>${fmtN(b.prod)}</td><td>${fmtN(b.sai)}</td><td class="ec">${fmtN(b.casa)}</td></tr>`+(open?`<tr class="det"><td colspan="7">${balDet(g,b)}</td></tr>`:'')}).join('');
   $('balM').innerHTML=mov.map(m=>`<tr><td>${dPT(m.d)}</td><td style="text-align:left;font-weight:700;color:${m.t==='Saída'?'var(--red)':'var(--ink)'}">${m.t}</td><td style="text-align:left">${esc(m.cli)}</td><td style="text-align:left">${esc(m.of)}</td><td style="text-align:left">${esc(m.doc)}</td><td>${m.t==='Saída'?'−':'+'}${fmtN(m.n)}</td></tr>`).join('')||'<tr><td colspan="6" class="sub">Sem movimentos neste período.</td></tr>';
   window.__balMov=mov;
 }
@@ -634,7 +637,7 @@ $('balT').addEventListener('click',async e=>{const t=e.target,m=$('mBal');
   if(!tot){m.className='msg err';m.textContent='Escreve as quantidades que saem.';return}
   const res=Object.entries(qtd).map(([c,o])=>c+': '+Object.entries(o).map(([k,v])=>k+' '+v).join(', ')).join('; ');
   if(t.dataset.pedgr){t.disabled=true;
-    try{await enviarClaude(det,`TIRAR GUIA DE REMESSA no Atom Gest: OP ${g.op}, OF ${OFde(g)}, cliente ${g.cliente} (guia ${g.numeroGuia||'—'}, id ${g.id}). ${tot} peças: ${res}. Depois de certificada, registar a saída na app (coleção remessas) com o nº da GR.`);
+    try{await enviarClaude(det,`TIRAR GUIA DE REMESSA no Atom Gest: ${TD(g)} ${g.op}, OF ${OFde(g)}, cliente ${g.cliente} (guia ${g.numeroGuia||'—'}, id ${g.id}). ${tot} peças: ${res}. Depois de certificada, registar a saída na app (coleção remessas) com o nº da GR.`);
       m.className='msg';m.textContent='Pedido enviado ao Claude. A saída fica registada quando a GR estiver feita.'}catch(x){t.disabled=false;m.className='msg err';m.textContent='Não consegui enviar o pedido ao Claude.'}
     return}
   const num=det.querySelector('[data-grn]').value.trim();if(!num){m.className='msg err';m.textContent='Falta o nº da guia de remessa.';return}
