@@ -153,7 +153,7 @@ dialog button{position:absolute;top:8px;right:8px}
 <section id="vProd" class="hide">
 <h2 id="hProd">Produção: OP digitais</h2>
 <p class="sub" id="pIntro">Regista aqui o que sai da máquina. Os registos ficam por validar até alguém os rever.</p>
-<div class="row"><div><label for="cliF">Cliente</label><select id="cliF"></select></div><div><label for="iProcOp">Procurar OF</label><input id="iProcOp" type="search" placeholder="OF, OP, cliente ou código"></div><div class="hide"><label for="tipoF">Tipo</label><select id="tipoF"><option value="">OP e OA</option><option value="OP" selected>Só OP (produção)</option><option value="OA">Só OA (amostras)</option></select></div><div><label for="iOper">Operador</label><input id="iOper" list="dlOper" autocomplete="off"></div></div>
+<div class="row"><div><label for="cliF">Cliente</label><select id="cliF"></select></div><div><label for="iProcOp">Procurar OF, OP ou OA</label><input id="iProcOp" type="search" placeholder="ex. 1446.26, OP 828, OA 719, cliente ou código"></div><div class="hide"><label for="tipoF">Tipo</label><select id="tipoF"><option value="">OP e OA</option><option value="OP" selected>Só OP (produção)</option><option value="OA">Só OA (amostras)</option></select></div><div><label for="iOper">Operador</label><input id="iOper" list="dlOper" autocomplete="off"></div></div>
 <datalist id="dlOper"></datalist><datalist id="dlMaq"><option value="M1"><option value="M2"><option value="M3"><option value="M4"><option value="M5"></datalist>
 
 <div class="actions sync-g"><button class="btn blk sm" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub sync-g" data-synctxt="1"></p>
@@ -501,7 +501,7 @@ function renderProd(){
   const ks=Object.keys(cls).sort((a,b)=>cls[b].n-cls[a].n);
   if(prodCli&&!cls[prodCli])prodCli='';
   $('cliF').innerHTML=`<option value="">Todos os clientes (${todas.length} OF)</option>`+ks.map(k=>`<option value="${esc(k)}"${prodCli===k?' selected':''}>${esc(k)}: ${cls[k].n} OF${G?`, ${cls[k].p.toLocaleString('pt-PT')} peças${cls[k].f?` (${cls[k].f.toLocaleString('pt-PT')} registadas)`:''}`:''}</option>`).join('');
-  const ops=todas.filter(g=>!prodCli||cliKey(g.cliente)===prodCli).filter(g=>!q||[g.op,g.cliente,g.numeroGuia,...(g.linhas||[]).flatMap(l=>[l.codigo,l.ordemFabrico,l.descricao])].join(' ').toLowerCase().includes(q)).sort((a,b)=>cliKey(a.cliente).localeCompare(cliKey(b.cliente))||(+b.op||0)-(+a.op||0));
+  const ops=todas.filter(g=>!prodCli||cliKey(g.cliente)===prodCli).filter(g=>!q||[TD(g)+' '+g.op,TD(g)+g.op,TD(g)+' nº '+g.op,g.cliente,g.numeroGuia,...(g.linhas||[]).flatMap(l=>[l.codigo,l.ordemFabrico,l.descricao])].join(' ').toLowerCase().includes(q)).sort((a,b)=>cliKey(a.cliente).localeCompare(cliKey(b.cliente))||(+b.op||0)-(+a.op||0));
   const so=ops.length===1;let ultimo='';
   $('pEmpty').classList.toggle('hide',!!ops.length);
   try{const ns=JSON.parse(ls_get('lg_opers')||'[]');$('dlOper').innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join('')}catch(e){}
