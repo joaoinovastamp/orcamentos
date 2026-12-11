@@ -527,7 +527,7 @@ function renderProd(){
         ${a.grid.map(c=>`<div class="scroll"><table class="gr"><thead><tr><th>${esc(c.cor)}</th>${c.sz.map(x=>`<th>${esc(x[0])}</th>`).join('')}</tr></thead><tbody><tr><td>Feitas</td>${c.sz.map(x=>`<td><input inputmode="numeric" data-c="${esc(c.cor)}" data-t="${esc(x[0])}">${G?`<div class="pd">falta ${Math.max(0,x[1]-feitoCT(c.cor,x[0]))}</div>`:''}</td>`).join('')}</tr></tbody></table></div>`).join('')}
         <div class="actions"><button class="btn pri" data-savr="1">Guardar registo</button>${G?'<button class="btn" data-fillart="1">Preencher todos os estampados com a guia</button>':''}<button class="btn" data-closer="1">Cancelar</button></div></div>`
       :`<div class="actions"><button class="btn blk sm" data-openr="1">Registar produção</button></div>`}</div>`}).join('')}
-    ${G&&exp&&g.estado==='producao'?(g.grPedida?`<p class="sub"><b>${TD(g)==="OA"?"Guia de Remessa A (amostras)":"Guia de remessa"} pedida ao Claude (${esc(g.grPedida)}).</b></p>`:`<div class="actions"><button class="btn pri" data-pedgrp="1">${TD(g)==="OA"?"Pedir Guia de Remessa A (amostras) no Atom Gest":"Pedir guia de remessa (GR) no Atom Gest"}</button></div>`):''}
+    ${G&&exp&&g.estado==='producao'?(g.grPedida?`<p class="sub"><b>${TD(g)==="OA"?"Guia de Remessa A (amostras)":"Guia de remessa"} pedida ao Claude (${esc(g.grPedida)}).</b></p>`:(TD(g)==="OA"?`<p class="sub"><b>✓ Pronta para a Guia de Remessa A.</b> Tiras tu no Atom Gest e podes juntar várias OA na mesma guia.</p><div class="actions"><button class="btn" data-pedgrp="1">Pedir ao Claude a Guia de Remessa A só desta OA</button></div>`:`<div class="actions"><button class="btn pri" data-pedgrp="1">Pedir guia de remessa (GR) no Atom Gest</button></div>`)):''}
     ${G&&exp&&regs.length&&rasc&&g.estado!=='producao'?`<div class="actions"><button class="btn pri" data-valp="${esc(g.id)}">Validar ${rasc} registo(s) e pedir registo no Atom Gest</button></div>`:''}
     </div>`}).join('');
 }
@@ -554,7 +554,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
         await db.doc('registos/'+id).set(reg);if(!registos.some(r=>r.id===id))registos.push(reg);n++}
       prodOpen=null;renderProd();m.className='msg';m.textContent=`Preenchidos ${n} estampado(s) com as quantidades da guia (por validar). Revê e carrega em "Validar".`}
     catch(x){t.disabled=false;m.className='msg err';m.textContent='Não consegui guardar os registos.'}return}
-  if(t.dataset.pedgrp){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Carrega outra vez para pedir a GR';return}
+  if(t.dataset.pedgrp){if(!t.dataset.sure){t.dataset.sure='1';t.textContent=(TD(g)==='OA'?'Carrega outra vez para pedir a Guia de Remessa A':'Carrega outra vez para pedir a GR');return}
     const b=balOP(g),arts=artigosDe(g),n=b?Math.max(0,b.prod-b.sai):0;
     if(!n){m.className='msg err';m.textContent='Não há peças por sair nesta OF.';return}
     t.disabled=true;
@@ -563,7 +563,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
       m.className='msg';m.textContent='GR pedida. O Claude tira a guia de remessa no Atom Gest e lança a saída no Balanço.'}
     catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}
     return}
-  if(t.dataset.fillg){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Carrega outra vez: regista tudo o que falta da guia e pede o registo no Atom Gest';return}
+  if(t.dataset.fillg){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Carrega outra vez: regista tudo o que falta da guia e pede só o registo de produção no Atom Gest (a guia de remessa é à parte)';return}
     t.disabled=true;const arts=artigosDe(g);let n=0;
     try{
       for(let i=0;i<arts.length;i++){const a=arts[i],rs=registos.filter(r=>r.guiaId===gid&&r.artigo===i);const qtd={};let tot=0;
