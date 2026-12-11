@@ -154,7 +154,7 @@ dialog button{position:absolute;top:8px;right:8px}
 <h2 id="hProd">Produção: OP digitais</h2>
 <p class="sub" id="pIntro">Regista aqui o que sai da máquina. Os registos ficam por validar até alguém os rever.</p>
 <div class="row"><div><label for="cliF">Cliente</label><select id="cliF"></select></div><div><label for="iProcOp">Procurar OF, OP ou OA</label><input id="iProcOp" type="search" placeholder="ex. 1446.26, OP 828, OA 719, cliente ou código"></div><div class="hide"><label for="tipoF">Tipo</label><select id="tipoF"><option value="">OP e OA</option><option value="OP" selected>Só OP (produção)</option><option value="OA">Só OA (amostras)</option></select></div><div><label for="iOper">Operador</label><input id="iOper" list="dlOper" autocomplete="off"></div></div>
-<datalist id="dlOper"></datalist><datalist id="dlMaq"><option value="M1"><option value="M2"><option value="M3"><option value="M4"><option value="M5"></datalist>
+<datalist id="dlOper"></datalist><datalist id="dlMaq"><option value="M1"><option value="M2"><option value="M3"><option value="M4"><option value="M5"><option value="MA"></datalist>
 
 <div class="actions sync-g"><button class="btn blk sm" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub sync-g" data-synctxt="1"></p>
 <div id="gra"></div>
@@ -490,7 +490,8 @@ function artigosDe(g){
   return L.filter(l=>l.codigo).map(l=>({codigo:l.codigo,descricao:[l.parte,l.descricao].filter(Boolean).join(' '),quantidade:+l.quantidade||0,grid:parseTam(l),foto:l.fotoEstampado||null}));
 }
 const somaReg=r=>Object.values(r.qtd||{}).reduce((s,c)=>s+Object.values(c).reduce((a,n)=>a+(+n||0),0),0);
-const MAQ={M1:'Máquina 1',M2:'Máquina 2',M3:'Máquina 3',M4:'Máquina 4',M5:'Máquina 5'};
+const MAQ={M1:'Máquina 1',M2:'Máquina 2',M3:'Máquina 3',M4:'Máquina 4',M5:'Máquina 5',MA:'Mesa de amostras'};
+const maqDe=g=>g.maquina||(TD(g)==='OA'?'MA':(ls_get('lg_maq')||''));
 const CLIS={ANGLOTEX:'Anglotex',GABRITEX:'Gabritex',GBTX:'GBTX',MARGEM:'Margem Exigente'};
 function cliKey(c){const w=String(c||'').trim().split(/[\s,.-]+/)[0].toUpperCase();return CLIS[w]||String(c||'Sem cliente').trim()}
 function renderGRA(){const el=$('gra');if(!el)return;
@@ -532,7 +533,7 @@ function renderProd(){renderGRA();
     const ofs=[...new Set((g.linhas||[]).map(l=>l.ordemFabrico).filter(Boolean))].join(' / ');
     return cab+`<div class="op" data-g="${esc(g.id)}"><div class="ophd" data-tog="1"><div class="ofn" data-tog="1"><small data-tog="1">OF</small>${esc(ofs||'—')}</div><span class="opn" data-tog="1"><small data-tog="1">${TD(g)}</small><span data-tog="1">${esc(g.op||'?')}</span></span>${g.maquina?`<span class="maqb" data-tog="1">${esc(MAQ[g.maquina]||g.maquina)}</span>`:''}${G?`<div class="pcs" data-tog="1"><b data-tog="1">${totG}</b> peças${totF?` · ${totF} registadas`:''}</div>`:''}</div>
     <p class="sub" data-tog="1" style="cursor:pointer"><b style="color:var(--ink);font-size:17px">${esc(cliKey(g.cliente))}</b> · ${arts.length} artigo(s)${G?` · ${totF} de ${totG} peças${rasc?` · <b style="color:var(--red)">${rasc} por validar</b>`:''}`:''}${g.numeroGuia?` · guia ${esc(g.numeroGuia)}`:''}${(g.linhas||[])[0]?.ref?` · modelo ${esc(g.linhas[0].ref)}`:''}${g.dataEntrega?` · entrega <b>${esc(g.dataEntrega.split('-').reverse().join('/'))}</b>`:''}${g.estado==='producao'?' · <b>produção registada no Atom Gest</b>':g.estadoProducao==='a_registar'?' · <b>validada, a registar no Atom Gest</b>':''} · <b>${exp?'▲ fechar':'▼ abrir'}</b></p>
-    ${!exp?'':G?`<div class="row" style="max-width:420px"><div><label>Máquina onde vai ser feita</label><select data-setmaq="1"><option value="">Por decidir</option>${Object.entries(MAQ).map(([k,v])=>`<option value="${k}"${g.maquina===k?' selected':''}>${v}</option>`).join('')}</select></div></div>`:g.maquina?'':'<p class="sub">Máquina ainda por decidir.</p>'}
+    ${!exp?'':G?`<div class="row" style="max-width:420px"><div><label>Máquina onde vai ser feita</label><select data-setmaq="1"><option value="">Por decidir</option>${Object.entries(MAQ).map(([k,v])=>`<option value="${k}"${(g.maquina||(TD(g)==='OA'?'MA':''))===k?' selected':''}>${v}</option>`).join('')}</select></div></div>`:g.maquina?'':'<p class="sub">Máquina ainda por decidir.</p>'}
     ${G&&exp&&g.estado!=='producao'&&g.estadoProducao!=='a_registar'&&totF<totG?`<div class="actions"><button class="btn blk" data-fillg="1">✓ Validar quantidades da guia (todos os ${arts.length} estampados)</button></div>`:''}
     ${!exp?'':`<div class="proc"><b>Processo</b>${(g.processo||[]).length?'':' <span class="sub">sem ficheiros</span>'}<div class="procl">${(g.processo||[]).map(f=>/pdf/.test(f.tipo||'')?`<a class="pdf" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener" data-fid="${esc(f.id)}">📄 ${esc(f.nome||'PDF')}</a>`:`<img src="/_blob/${esc(f.id)}" alt="${esc(f.nome||'Processo')}" data-zimg="1">`).join('')}</div><label class="btn sm">＋ Carregar processo (foto ou PDF)<input type="file" accept="image/*,application/pdf" multiple class="hide" data-fproc="1"></label></div>`}
     ${!exp?'':arts.map((a,i)=>{const rs=regs.filter(r=>r.artigo===i),feito=rs.reduce((s,r)=>s+somaReg(r),0),pct=a.quantidade?Math.min(100,Math.round(feito/a.quantidade*100)):0,dif=feito-a.quantidade;
@@ -544,7 +545,7 @@ function renderProd(){renderGRA();
       ${G?`<div class="nums"><span>Guia<b>${a.quantidade}</b></span><span>Registado<b>${feito}</b></span><span>Falta<b>${Math.max(0,a.quantidade-feito)}</b></span>${dif>0?`<span class="diff">A mais<b>+${dif}</b></span>`:''}</div>
       <div class="bar${dif>0?' over':''}"><i style="width:${pct}%"></i></div>`:''}
       ${rs.map(r=>`<div class="reg"><span>${esc(r.data)} · ${esc(r.maquina||'s/ máquina')} · ${esc(r.operador||'')} · <b>${somaReg(r)}</b> peças${r.validado?' · ✓ validado':' · por validar'}</span>${r.validado?'':`<button class="btn sm" data-delr="${esc(r.id)}">Apagar</button>`}</div>`).join('')}
-      ${aberto?`<div class="form"><div class="row"><div><label>Máquina</label><input data-maq list="dlMaq" value="${esc(g.maquina||ls_get('lg_maq')||'')}"></div></div>
+      ${aberto?`<div class="form"><div class="row"><div><label>Máquina</label><input data-maq list="dlMaq" value="${esc(maqDe(g))}"></div></div>
         ${a.grid.map(c=>`<div class="scroll"><table class="gr"><thead><tr><th>${esc(c.cor)}</th>${c.sz.map(x=>`<th>${esc(x[0])}</th>`).join('')}</tr></thead><tbody><tr><td>Feitas</td>${c.sz.map(x=>`<td><input inputmode="numeric" data-c="${esc(c.cor)}" data-t="${esc(x[0])}">${G?`<div class="pd">falta ${Math.max(0,x[1]-feitoCT(c.cor,x[0]))}</div>`:''}</td>`).join('')}</tr></tbody></table></div>`).join('')}
         <div class="actions"><button class="btn pri" data-savr="1">Guardar registo</button>${G?'<button class="btn" data-fillart="1">Preencher todos os estampados com a guia</button>':''}<button class="btn" data-closer="1">Cancelar</button></div></div>`
       :`<div class="actions"><button class="btn blk sm" data-openr="1">Registar produção</button></div>`}</div>`}).join('')}
@@ -568,7 +569,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
   if(t.dataset.tog){prodExp.has(gid)?prodExp.delete(gid):prodExp.add(gid);renderProd();return}
   if(t.dataset.openr){prodOpen=gid+'|'+ai;renderProd();return}
   if(t.dataset.closer){prodOpen=null;renderProd();return}
-  if(t.dataset.fillart){const arts=artigosDe(g),maq=(artEl.querySelector('[data-maq]')?.value||g.maquina||'').trim(),oper=$('iOper').value.trim();let n=0;t.disabled=true;
+  if(t.dataset.fillart){const arts=artigosDe(g),maq=(artEl.querySelector('[data-maq]')?.value||maqDe(g)).trim(),oper=$('iOper').value.trim();let n=0;t.disabled=true;
     try{for(let i=0;i<arts.length;i++){const a=arts[i],rs=registos.filter(r=>r.guiaId===gid&&r.artigo===i);const qtd={};let tot=0;
         for(const c of a.grid)for(const x of c.sz){const f=rs.reduce((s,r)=>s+(+(r.qtd?.[c.cor]?.[x[0]])||0),0),fal=Math.max(0,(+x[1]||0)-f);if(fal>0){(qtd[c.cor]=qtd[c.cor]||{})[x[0]]=fal;tot+=fal}}
         if(!tot)continue;const id='r'+Date.now().toString(36)+i;const reg={id,guiaId:gid,op:g.op||'',artigo:i,codigo:a.codigo,maquina:maq,operador:oper||'Quantidades da guia',data:stamp(),qtd,total:tot,validado:false};
@@ -590,11 +591,11 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
       for(let i=0;i<arts.length;i++){const a=arts[i],rs=registos.filter(r=>r.guiaId===gid&&r.artigo===i);const qtd={};let tot=0;
         for(const c of a.grid)for(const x of c.sz){const f=rs.reduce((s,r)=>s+(+(r.qtd?.[c.cor]?.[x[0]])||0),0),fal=Math.max(0,(+x[1]||0)-f);if(fal>0){(qtd[c.cor]=qtd[c.cor]||{})[x[0]]=fal;tot+=fal}}
         if(!tot)continue;const id='r'+Date.now().toString(36)+i;
-        const reg={id,guiaId:gid,op:g.op||'',artigo:i,codigo:a.codigo,maquina:g.maquina||ls_get('lg_maq')||'',operador:'Quantidades da guia',data:stamp(),qtd,total:tot,validado:false};
+        const reg={id,guiaId:gid,op:g.op||'',artigo:i,codigo:a.codigo,maquina:maqDe(g),operador:'Quantidades da guia',data:stamp(),qtd,total:tot,validado:false};
         await db.doc('registos/'+id).set(reg);if(!registos.some(r=>r.id===id))registos.push(reg);n++}
       const regs=registos.filter(r=>r.guiaId===gid&&!r.validado);
       const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}`}).join('; ');
-      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Máquina ${g.maquina||'por indicar'}. Quantidades da guia validadas pelo botão. Registos na coleção "registos" da app.`);
+      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Máquina ${maqDe(g)?(MAQ[maqDe(g)]||maqDe(g)):'por indicar'}. Quantidades da guia validadas pelo botão. Registos na coleção "registos" da app.`);
       for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
       await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
       m.className='msg';m.textContent=`Quantidades da guia validadas (${n} artigo(s)). O Claude vai registar a produção no Atom Gest.`;
@@ -614,7 +615,7 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
     const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}${f>a.quantidade?` (+${f-a.quantidade} a mais)`:f<a.quantidade?` (faltam ${a.quantidade-f})`:''}`}).join('; ');
     t.disabled=true;
     try{
-      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Registos validados na coleção "registos" da app.`);
+      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}.${TD(g)==="OA"?" Máquina: Mesa de amostras.":""} Registos validados na coleção "registos" da app.`);
       for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
       await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
       m.className='msg';m.textContent='Validado. O Claude vai registar a produção no Atom Gest.';
