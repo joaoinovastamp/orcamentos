@@ -96,6 +96,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .bar.over i{background:var(--warn)}
 table.gr{border-collapse:collapse;margin:8px 0;font-size:15px}table.gr th,table.gr td{padding:4px;text-align:center}table.gr th:first-child,table.gr td:first-child{text-align:left;white-space:nowrap}
+div.tipob{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}div.tipob button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:16px;min-height:76px;border:2px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}div.tipob button b{font-size:18px}div.tipob button small{opacity:.75}div.tipob button[aria-pressed=true]{border-color:var(--red,#d00);background:rgba(220,38,38,.12)}div.tipob button[data-tipo=OA][aria-pressed=true]{border-color:#1d4ed8;background:rgba(29,78,216,.15)}
 span.oab{background:#1d4ed8;color:#fff;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:700;letter-spacing:.5px}
 table.gr input{width:64px;min-height:44px;padding:6px;text-align:right}table.gr .pd{font-size:12px;color:var(--mut)}
 .reg{font-size:14px;border-top:1px dashed var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -116,7 +117,9 @@ dialog button{position:absolute;top:8px;right:8px}
 
 <section id="vNova">
 <div id="editInfo" class="note hide"></div>
-<h2>1. Foto da guia</h2>
+<h2>1. Que guia é?</h2>
+<div class="tipob"><button type="button" data-tipo="OP" aria-pressed="true"><b>Guia de produção</b><small>vai para Ordem de Produção (OP)</small></button><button type="button" data-tipo="OA" aria-pressed="false"><b>Guia de amostras</b><small>vai para Ordem de Amostras (OA)</small></button></div>
+<h2>2. Foto da guia</h2>
 <label class="cam" for="fGuia">
 <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M8 20h12l5-7h14l5 7h12v32H8z"/><circle cx="32" cy="35" r="10"/></svg>
 <strong>Tirar foto da guia</strong><span class="sub">Ou escolher a foto ou o PDF que o cliente enviou. Se tem várias páginas, junta todas.</span>
@@ -126,21 +129,21 @@ dialog button{position:absolute;top:8px;right:8px}
 <div class="actions"><button class="btn blk" id="bLer" disabled>Ler a guia automaticamente</button></div>
 <div class="msg" id="mLer"></div>
 
-<h2>2. Dados da guia</h2>
+<h2>3. Dados da guia</h2>
 <div class="row">
 <div><label for="iCli">Cliente</label><input id="iCli" list="dlCli" autocomplete="off"></div>
 <div><label for="iNum">Nº da guia</label><input id="iNum" inputmode="text"></div>
 <div><label for="iData">Data da guia</label><input id="iData" type="date"></div>
 <div><label for="iEnt">Entrega acordada</label><input id="iEnt" type="date"></div>
-<div><label for="iTipo">Tipo de guia</label><select id="iTipo"><option value="OP">Produção (OP)</option><option value="OA">Amostras (OA)</option></select></div>
+<div class="hide"><label for="iTipo">Tipo de guia</label><select id="iTipo"><option value="OP">Produção (OP)</option><option value="OA">Amostras (OA)</option></select></div>
 </div>
 <datalist id="dlCli"><option value="Margem Exigente"><option value="Anglotex"></datalist>
 
-<h2>3. Artigos</h2>
+<h2>4. Artigos</h2>
 <div id="lines"></div>
 <button class="btn sm" id="bAdd">+ Acrescentar artigo</button>
 
-<h2>4. Notas</h2>
+<h2>5. Notas</h2>
 <textarea id="iNotas" rows="3" placeholder="Ex.: falta a ficha técnica, entregar até sexta, cliente pediu urgência"></textarea>
 <div class="actions"><button class="btn pri" id="bSave">Guardar guia</button><button class="btn" id="bClear">Limpar</button></div>
 <div class="msg" id="mSave"></div>
@@ -232,6 +235,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${today()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function setTipo(v){v=v==='OA'?'OA':'OP';$('iTipo').value=v;document.querySelectorAll('.tipob [data-tipo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tipo===v)))}
 const TD=g=>g&&g.tipo==='OA'?'OA':'OP';
 const ESTADOS={por_lancar:'RECEBIDA',duvida:'COM DÚVIDA',a_preparar:'A PROPOR CÓDIGOS',proposta:'CONFIRMAR CÓDIGOS',a_lancar:'A LANÇAR OP',lancada:'OP LANÇADA',producao:'PRODUÇÃO REGISTADA',fechada:'GUIA DE REMESSA'};
 const ETAPA={por_lancar:1,duvida:1,a_preparar:1,proposta:1,a_lancar:2,lancada:3,producao:4,fechada:5};
@@ -364,18 +368,18 @@ $('bSave').onclick=async()=>{
       linhas:linhas.filter(l=>l.ref||l.quantidade||l.descricao||l.foto).map(l=>({ordemFabrico:l.ordemFabrico.trim(),codigoCliente:l.codigoCliente.trim(),ref:l.ref.trim(),descricao:l.descricao.trim(),parte:l.parte.trim(),cor:l.cor.trim(),tamanhos:l.tamanhos.trim(),quantidade:l.quantidade===''?null:Number(String(l.quantidade).replace(',','.'))||l.quantidade,codigo:l.semCodigo?'':l.codigo.trim(),semCodigo:!!l.semCodigo,fotoEstampado:l.foto?.id||null})),
       tipo:$('iTipo').value||'OP',notas:$('iNotas').value.trim(),estado:old?.estado||'por_lancar',op:old?.op||'',codigosCriados:old?.codigosCriados||'',notaLancamento:old?.notaLancamento||''};
     await db.doc('guias/'+id).set(doc);
-    clearForm();m.textContent='Guia guardada. Está no separador "Por lançar".';
+    clearForm();m.textContent=`Guia ${doc.tipo==='OA'?'de amostras':'de produção'} guardada. Está no separador "Por lançar".`;
     if(window.LG_GH&&!old&&!doc.linhas.length&&doc.fotosGuia.length){try{await enviarClaude($('bSave'),`LER GUIA${doc.tipo==='OA'?' DE AMOSTRAS (OA)':''}: guia ${doc.numeroGuia||'s/ nº'} (id ${id}) guardada só com foto(s) ${doc.fotosGuia.join(', ')}. Ler a foto e preencher cliente, nº, datas e linhas (OF, códigos, cor, tamanhos, quantidades). Se faltarem códigos, propor (estado proposta).`);m.textContent='Guia guardada. O Claude vai ler a foto e preencher os dados. Depois aparece em "Por lançar" para lançares a OP.'}catch(x){}}
   }catch(e){m.className='msg err';m.textContent='Não consegui guardar. Verifica a rede e tenta de novo.'}
   $('bSave').disabled=false;
 };
-function clearForm(){fotos=[];linhas=[];editId=null;$('iCli').value=$('iNum').value=$('iNotas').value=$('iEnt').value='';$('iData').value=today();$('iTipo').value='OP';$('editInfo').classList.add('hide');$('mLer').textContent='';renderFotos();renderLines()}
+function clearForm(){fotos=[];linhas=[];editId=null;$('iCli').value=$('iNum').value=$('iNotas').value=$('iEnt').value='';$('iData').value=today();setTipo('OP');$('editInfo').classList.add('hide');$('mLer').textContent='';renderFotos();renderLines()}
 $('bClear').onclick=()=>{clearForm();$('mSave').textContent=''};
 
 function openGuia(g){
   editId=g.id;fotos=(g.fotosGuia||[]).map(id=>({id}));
   linhas=(g.linhas||[]).map(l=>({...blankLine(),...l,quantidade:l.quantidade==null?'':String(l.quantidade),foto:l.fotoEstampado?{id:l.fotoEstampado}:null}));
-  $('iCli').value=g.cliente||'';$('iNum').value=g.numeroGuia||'';$('iData').value=g.dataGuia||'';$('iEnt').value=g.dataEntrega||'';$('iNotas').value=g.notas||'';$('iTipo').value=g.tipo||'OP';
+  $('iCli').value=g.cliente||'';$('iNum').value=g.numeroGuia||'';$('iData').value=g.dataGuia||'';$('iEnt').value=g.dataEntrega||'';$('iNotas').value=g.notas||'';setTipo(g.tipo);
   const info=$('editInfo');info.classList.remove('hide');
   info.innerHTML=`<b>A editar guia ${esc(g.numeroGuia||'sem nº')}</b> · <span class="stamp s-${esc(g.estado)}">${esc(ESTADOS[g.estado]||g.estado)}</span>`+
    (g.op?`<br>${TD(g)} no Atom Gest: <b>${esc(g.op)}</b>`:'')+(g.codigosCriados?`<br>Códigos criados: <b>${esc(g.codigosCriados)}</b>`:'')+(g.notaLancamento?`<br>${esc(g.notaLancamento)}`:'')+
@@ -519,6 +523,7 @@ function renderProd(){
 }
 $('iProcOp').addEventListener('input',()=>renderProd());
 $('ops').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.setmaq||!db)return;const gid=t.closest('.op').dataset.g;try{await db.doc('guias/'+gid).update({maquina:t.value,atualizadaEm:stamp()});$('mProd').className='msg';$('mProd').textContent=t.value?`OP atribuída à ${MAQ[t.value]}.`:'Máquina por decidir.'}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui guardar a máquina.'}});
+document.querySelectorAll('.tipob [data-tipo]').forEach(b=>b.onclick=()=>setTipo(b.dataset.tipo));
 $('cliF').onchange=e=>{prodCli=e.target.value;renderProd()};$('tipoF').onchange=()=>renderProd();
 function ls_get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ls_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
