@@ -157,6 +157,7 @@ dialog button{position:absolute;top:8px;right:8px}
 <datalist id="dlOper"></datalist><datalist id="dlMaq"><option value="M1"><option value="M2"><option value="M3"><option value="M4"><option value="M5"></datalist>
 
 <div class="actions sync-g"><button class="btn blk sm" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub sync-g" data-synctxt="1"></p>
+<div id="gra"></div>
 <div id="ops"></div>
 <div class="empty" id="pEmpty">Nenhuma OP lançada.</div>
 <div class="msg" id="mProd"></div>
@@ -492,7 +493,27 @@ const somaReg=r=>Object.values(r.qtd||{}).reduce((s,c)=>s+Object.values(c).reduc
 const MAQ={M1:'Máquina 1',M2:'Máquina 2',M3:'Máquina 3',M4:'Máquina 4',M5:'Máquina 5'};
 const CLIS={ANGLOTEX:'Anglotex',GABRITEX:'Gabritex',GBTX:'GBTX',MARGEM:'Margem Exigente'};
 function cliKey(c){const w=String(c||'').trim().split(/[\s,.-]+/)[0].toUpperCase();return CLIS[w]||String(c||'Sem cliente').trim()}
-function renderProd(){
+function renderGRA(){const el=$('gra');if(!el)return;
+  if(modo!=='gestao'||$('tipoF').value!=='OA'){el.innerHTML='';return}
+  const prontas=guias.filter(g=>TD(g)==='OA'&&g.estado==='producao'&&!g.grPedida);
+  if(!prontas.length){el.innerHTML='';return}
+  const pc={};for(const g of prontas)(pc[g.cliente||'—']=pc[g.cliente||'—']||[]).push(g);
+  el.innerHTML=`<div class="line"><h3>Guia de Remessa A</h3><p class="sub">OA com produção registada, prontas a sair. Escolhe as OA do mesmo cliente que vão juntas e pede-me a guia, ou tira-a tu no Atom Gest.</p>`+
+   Object.entries(pc).map(([c,gs])=>`<p><b>${esc(c)}</b></p>`+gs.map(g=>{const b=balOP(g),n=b?Math.max(0,b.prod-b.sai):0;return `<label class="chk"><input type="checkbox" data-grasel="${esc(g.id)}" data-cli="${esc(c)}"> OA ${esc(g.op||'—')} · OF ${esc(OFde(g)||'—')} · ${n} peça(s) · ${esc(artigosDe(g).map(a=>a.codigo).join(', '))}</label>`}).join('')).join('')+
+   `<div class="actions"><button class="btn pri" data-grapedir="1">Pedir ao Claude a Guia de Remessa A com as OA escolhidas</button></div><div class="msg" id="mGra"></div></div>`}
+$('gra').addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.grapedir)return;const m=$('mGra');
+  const sel=[...document.querySelectorAll('#gra [data-grasel]:checked')];
+  if(!sel.length){m.className='msg err';m.textContent='Escolhe pelo menos uma OA.';return}
+  if(new Set(sel.map(x=>x.dataset.cli)).size>1){m.className='msg err';m.textContent='Uma Guia de Remessa A é só para um cliente: escolhe OA do mesmo cliente.';return}
+  if(!t.dataset.sure){t.dataset.sure='1';t.textContent=`Carrega outra vez para pedir a Guia de Remessa A com ${sel.length} OA`;return}
+  const gs=sel.map(x=>guias.find(g=>g.id===x.dataset.grasel)).filter(Boolean);
+  const linhas=gs.map(g=>{const b=balOP(g),n=b?Math.max(0,b.prod-b.sai):0;return `OA ${g.op} (OF ${OFde(g)}, guia ${g.numeroGuia||'—'}, id ${g.id}): ${n} peças; artigos ${artigosDe(g).map(a=>a.codigo).join(', ')}`});
+  t.disabled=true;
+  try{await enviarClaude(t,`TIRAR UMA SÓ GUIA DE REMESSA A (AMOSTRAS, não a GR normal) no Atom Gest para ${gs.length} OA do cliente ${gs[0].cliente}, com tudo o que está Disponível (produção registada):\n- ${linhas.join('\n- ')}\nDepois de certificada, registar a saída de cada OA na app (coleção remessas) com o nº da guia.`);
+    for(const g of gs)await db.doc('guias/'+g.id).update({grPedida:stamp(),atualizadaEm:stamp()});
+    $('mProd').className='msg';$('mProd').textContent=`Guia de Remessa A pedida para ${gs.length} OA. O Claude tira-a no Atom Gest e lança as saídas no Balanço.`}
+  catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}});
+function renderProd(){renderGRA();
   const q=($('iProcOp').value||'').trim().toLowerCase();
   const G=modo==='gestao';
   const tf=$('tipoF').value;const todas=guias.filter(g=>g.estado==='lancada'||g.estado==='producao').filter(g=>!tf||TD(g)===tf);
@@ -527,7 +548,7 @@ function renderProd(){
         ${a.grid.map(c=>`<div class="scroll"><table class="gr"><thead><tr><th>${esc(c.cor)}</th>${c.sz.map(x=>`<th>${esc(x[0])}</th>`).join('')}</tr></thead><tbody><tr><td>Feitas</td>${c.sz.map(x=>`<td><input inputmode="numeric" data-c="${esc(c.cor)}" data-t="${esc(x[0])}">${G?`<div class="pd">falta ${Math.max(0,x[1]-feitoCT(c.cor,x[0]))}</div>`:''}</td>`).join('')}</tr></tbody></table></div>`).join('')}
         <div class="actions"><button class="btn pri" data-savr="1">Guardar registo</button>${G?'<button class="btn" data-fillart="1">Preencher todos os estampados com a guia</button>':''}<button class="btn" data-closer="1">Cancelar</button></div></div>`
       :`<div class="actions"><button class="btn blk sm" data-openr="1">Registar produção</button></div>`}</div>`}).join('')}
-    ${G&&exp&&g.estado==='producao'?(g.grPedida?`<p class="sub"><b>${TD(g)==="OA"?"Guia de Remessa A (amostras)":"Guia de remessa"} pedida ao Claude (${esc(g.grPedida)}).</b></p>`:(TD(g)==="OA"?`<p class="sub"><b>✓ Pronta para a Guia de Remessa A.</b> Tiras tu no Atom Gest e podes juntar várias OA na mesma guia.</p><div class="actions"><button class="btn" data-pedgrp="1">Pedir ao Claude a Guia de Remessa A só desta OA</button></div>`:`<div class="actions"><button class="btn pri" data-pedgrp="1">Pedir guia de remessa (GR) no Atom Gest</button></div>`)):''}
+    ${G&&exp&&g.estado==='producao'?(g.grPedida?`<p class="sub"><b>${TD(g)==="OA"?"Guia de Remessa A (amostras)":"Guia de remessa"} pedida ao Claude (${esc(g.grPedida)}).</b></p>`:(TD(g)==="OA"?`<p class="sub"><b>✓ Pronta para a Guia de Remessa A.</b> Tiras tu no Atom Gest, ou pedes-me aqui. Para juntar várias OA numa só guia, usa a caixa "Guia de Remessa A" no topo das Amostras.</p><div class="actions"><button class="btn pri" data-pedgrp="1">Pedir ao Claude a Guia de Remessa A desta OA</button></div>`:`<div class="actions"><button class="btn pri" data-pedgrp="1">Pedir guia de remessa (GR) no Atom Gest</button></div>`)):''}
     ${G&&exp&&regs.length&&rasc&&g.estado!=='producao'?`<div class="actions"><button class="btn pri" data-valp="${esc(g.id)}">Validar ${rasc} registo(s) e pedir registo no Atom Gest</button></div>`:''}
     </div>`}).join('');
 }
