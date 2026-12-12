@@ -85,6 +85,33 @@
   table.sim { width:100%; border-collapse:collapse; font-size:13px; } table.sim td, table.sim th { padding:4px 3px; text-align:right; border-bottom:1px solid var(--linha); }
   table.sim th { color:var(--mut); font-weight:600; } table.sim td:first-child, table.sim th:first-child { text-align:left; }
   .sel { display:flex; gap:8px; align-items:center; border-top:1px solid var(--linha); padding:7px 0; }
+
+  /* OP digitais (mesmo modelo da folha de OP) */
+  .opd-h2{display:flex;align-items:center;gap:8px}.opd-dot{width:10px;height:10px;border-radius:50%;display:inline-block}.opd-dot.ok{background:#1E8E5A}.opd-dot.no{background:#D9822B}
+  .opd-card{background:#fff;border-radius:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;cursor:pointer}
+  .opd-hd{background:linear-gradient(90deg,#0f1a30,#1F3864);color:#fff;padding:12px 14px 13px;display:flex;justify-content:space-between;gap:10px;position:relative}
+  .opd-hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#C2268F,#7b3fa0,#1f8fd6)}
+  .opd-k{font-size:9px;letter-spacing:.2em;font-weight:700;color:#aab6d3;text-transform:uppercase}
+  .opd-n{font-size:22px;font-weight:900;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}.opd-o{color:#f3b6dc;font-size:12px;font-weight:700}
+  .opd-r{text-align:right;min-width:0}.opd-c{font-weight:800;font-size:15px;overflow-wrap:anywhere}.opd-e{font-size:12px;font-weight:700}.opd-e.atr{color:#ffb3b3}
+  .opd-bd{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px 14px;align-items:center}
+  .opd-th{width:110px;height:110px;border:1px solid var(--linha);border-radius:10px;overflow:hidden;display:grid;gap:2px;background:#fff}
+  .opd-th.n2{grid-template-rows:1fr 1fr}.opd-th.n3,.opd-th.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+  .opd-th img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+  .opd-th.vazio{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;border-style:dashed}
+  .opd-pcs{font-size:26px;font-weight:900;color:#2E5597;font-variant-numeric:tabular-nums}.opd-pcs span{font-size:13px;color:var(--mut);font-weight:600}
+  .opd-st{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.opd-st i{font-style:normal;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px}
+  .opd-st i.ok{background:#e2f5ea;color:#1E8E5A}.opd-st i.no{background:#fff0dd;color:#b4651a}.opd-st i.mau{background:#fbe5e3;color:#C0392B}
+  .opd-acts{padding:0 14px 12px;margin-top:0}
+  .opd-ficha{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .opd-top{display:flex;gap:10px;align-items:center}.opd-top b{color:#1F3864}
+  .opd-pos{border-radius:20px;padding:5px 14px;color:#fff;font-weight:900;font-size:15px;white-space:nowrap}.opd-pos.f{background:#1f3864}.opd-pos.c{background:#9b1c72}
+  .opd-k2{font-size:9px;letter-spacing:.2em;font-weight:700;color:var(--mut);text-transform:uppercase;margin:10px 0 6px}
+  .opd-img{display:flex;gap:8px}.opd-img>div{flex:1;border-radius:10px;background:#f3f5f9;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;justify-content:center}
+  .opd-img img{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in}.opd-img span{font-size:9px;letter-spacing:.15em;font-weight:700;color:#4a5570;text-transform:uppercase}.opd-img .des span{color:#ffffffcc}
+  .opd-med{font-weight:900;color:#14213D;margin-top:8px}.opd-med.alerta{color:#b45309;font-weight:700}
+  table.opd-sz{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--linha);border-radius:8px;overflow:hidden;font-size:13px}
+  table.opd-sz th{background:#14213D;color:#fff;padding:6px 4px;font-size:11px}table.opd-sz td{text-align:center;padding:6px 4px;font-weight:800;border-top:1px solid var(--linha)}table.opd-sz td:first-child,table.opd-sz th:first-child{text-align:left;padding-left:8px}
 </style>
 </head>
 <body>
@@ -1996,26 +2023,83 @@ function infoEntrega(o) {
   if (o.fase === 'Entregue') return 'entregue';
   return d < 0 ? '<span class="alerta">atrasado ' + (-d) + ' dia(s)</span>' : d === 0 ? '<span class="alerta">entrega hoje</span>' : 'entrega ' + dt(o.entrega) + (d <= 3 ? ' <span class="alerta">(' + d + ' d)</span>' : '');
 }
+// ---- Produção: OP digitais (mesmo modelo da folha de OP e da app da Logística) ----
+var MQTH = {};
+function opdThumb(num) {
+  if (MQTH[num] !== undefined) return;
+  MQTH[num] = null;
+  callQuieto('apiMaqLados', num).then(function (m) {
+    var srcs = [];
+    Object.keys(m || {}).forEach(function (k) { var L = (m[k] && m[k].lados) || {}; ['F', 'C'].forEach(function (s) { if (L[s] && (L[s].des || L[s].mock)) srcs.push(L[s].des || L[s].mock); }); });
+    MQTH[num] = srcs.slice(0, 4);
+    var el = document.querySelector('[data-th="' + num + '"]');
+    if (el && srcs.length) { el.className = 'opd-th n' + Math.min(srcs.length, 4); el.innerHTML = MQTH[num].map(function (s) { return '<img src="' + esc(s) + '" alt="">'; }).join(''); }
+  }).catch(function () {});
+}
+function opdFaseCls(f) { return f === 'Pronto' || f === 'Entregue' ? 'ok' : 'no'; }
 function desenharProducao() {
   var h = separadores('prod') + agendaEntregas(), g = {};
   PROD.lista.forEach(function (o) { (g[o.fase] = g[o.fase] || []).push(o); });
+  var ativos = PROD.lista.filter(function (o) { return o.fase !== 'Entregue'; });
+  h += '<div class="mut" style="margin:2px 2px 8px">' + ativos.length + ' ordens em curso · <b style="color:var(--txt)">' + ativos.reduce(function (s, o) { return s + (Number(o.qtd) || 0); }, 0).toLocaleString('pt-PT') + '</b> peças para estampar</div>';
   PROD.fases.forEach(function (f) {
     var l = g[f] || []; if (f === 'Entregue') l = l.slice(-10).reverse();
-    h += '<h2>' + esc(f) + ' (' + (g[f] || []).length + ')</h2>';
-    h += l.length ? '<div class="card">' + l.map(function (o) {
-      var falta = Math.round((o.tC - o.pago) * 100) / 100;
-      return '<div class="lin" onclick="abrir(\'' + esc(o.num) + '\')"><div class="row"><div class="sp"><div class="b">' + esc(o.cliente) + '</div><div class="mut">' + esc(o.num) +
-        (o.op ? ' · ' + esc(o.op) : '') + ' · ' + o.qtd + ' pç · ' + infoEntrega(o) + (o.maq ? ' · maquete ' + (o.maq === 'Aprovada' ? '✓' : o.maq === 'Alterações pedidas' ? '<span class="alerta">✎ alterações</span>' : '⏳') : '') +
-        '</div></div><div style="text-align:right"><div class="b num">' + eur(o.tC) + '</div>' +
-        (falta > 0.005 ? '<div class="mut num">falta ' + eur(falta) + '</div>' : '<div class="ok-t">pago</div>') + '</div></div>' +
-        (f !== 'Entregue' ? '<div class="acts" style="margin-top:4px">' + PROD.fases.filter(function (x) { return PROD.fases.indexOf(x) === PROD.fases.indexOf(f) + 1; }).map(function (x) {
+    h += '<h2 class="opd-h2"><span class="opd-dot ' + opdFaseCls(f) + '"></span>' + esc(f) + ' (' + (g[f] || []).length + ')</h2>';
+    h += l.length ? l.map(function (o) {
+      var falta = Math.round((o.tC - o.pago) * 100) / 100, d = diasPara(o.entrega), atr = o.fase !== 'Entregue' && d !== null && d < 0;
+      var th = MQTH[o.num];
+      return '<div class="opd-card" onclick="OP_FOCO=true;abrir(\'' + esc(o.num) + '\')">' +
+        '<div class="opd-hd"><div><div class="opd-k">Ordem de produção</div><div class="opd-n">' + esc(o.op || o.num) + '</div><div class="opd-o">Orç. ' + esc(o.num) + '</div></div>' +
+        '<div class="opd-r"><div class="opd-k">Cliente</div><div class="opd-c">' + esc(o.cliente) + '</div><div class="opd-e' + (atr ? ' atr' : '') + '">' + (o.entrega ? 'Entrega: ' + dt(o.entrega) : 'Sem data de entrega') + (atr ? ' · atrasada ' + (-d) + ' d' : '') + '</div></div></div>' +
+        '<div class="opd-bd"><div data-th="' + esc(o.num) + '" class="opd-th' + (th && th.length ? ' n' + Math.min(th.length, 4) : ' vazio') + '">' + (th && th.length ? th.map(function (s) { return '<img src="' + esc(s) + '" alt="">'; }).join('') : '<span>sem desenho</span>') + '</div>' +
+        '<div><div class="opd-pcs">' + (Number(o.qtd) || 0).toLocaleString('pt-PT') + ' <span>peças</span></div>' +
+        '<div class="opd-st"><i class="' + opdFaseCls(o.fase) + '">' + esc(o.fase) + '</i>' +
+        (o.maq ? '<i class="' + (o.maq === 'Aprovada' ? 'ok' : o.maq === 'Alterações pedidas' ? 'mau' : 'no') + '">' + (o.maq === 'Aprovada' ? '✓ Maquete aprovada' : o.maq === 'Alterações pedidas' ? '✎ Alterações pedidas' : '! Maquete por aprovar') + '</i>' : '') +
+        '<i class="' + (falta > 0.005 ? 'no' : 'ok') + '">' + (falta > 0.005 ? '! Falta ' + eur(falta) : '✓ Pago') + '</i></div></div></div>' +
+        (f !== 'Entregue' ? '<div class="acts opd-acts">' + PROD.fases.filter(function (x) { return PROD.fases.indexOf(x) === PROD.fases.indexOf(f) + 1; }).map(function (x) {
           return x === 'Pronto' ? '<button class="btn ok" onclick="event.stopPropagation();concluirProd(\'' + esc(o.num) + '\')">✓ Produção concluída</button>'
             : x === 'Entregue' ? '<button class="btn sec" onclick="event.stopPropagation();entregarProd(\'' + esc(o.num) + '\')">Entregue ao cliente</button>'
             : '<button class="btn lite" onclick="event.stopPropagation();mudarFase(\'' + esc(o.num) + '\',\'' + esc(x) + '\')">→ ' + esc(x) + '</button>';
         }).join('') + '</div>' : '') + '</div>';
-    }).join('') + (f === 'Entregue' && (g[f] || []).length > 10 ? '<div class="mut">(últimos 10)</div>' : '') + '</div>' : '<div class="mut" style="margin:0 2px 8px">—</div>';
+    }).join('') + (f === 'Entregue' && (g[f] || []).length > 10 ? '<div class="mut">(últimos 10)</div>' : '') : '<div class="mut" style="margin:0 2px 8px">—</div>';
   });
   $('main').innerHTML = h;
+  PROD.lista.forEach(function (o) { if (o.fase !== 'Entregue') opdThumb(o.num); });
+}
+// OP digital no detalhe: uma ficha por posição, igual à folha impressa
+var OPD = null;
+function opDigital(num) {
+  var z = $('opDig'); if (!z) return;
+  if (OPD && OPD.num === num && OPD.html) { z.innerHTML = OPD.html; return; }
+  z.innerHTML = '<div class="card mut" style="text-align:center">A carregar a OP digital…</div>';
+  Promise.all([call('apiAbrir', num), semFalha(logosDe(ATUAL.cliente, ATUAL.nif || '')), semFalha(call('apiMaqLados', num)), semFalha(call('apiProdAbrir', num))]).then(function (r) {
+    var o = r[0], logos = r[1] || [], M = r[2] || {}, pr = r[3] || {}, ap = pr.maqAp || {};
+    var mqDe = function (l, nome) { var m = M[l.ref] || M[String(l.ref || '').split(' ')[0]] || M._ || null; if (!m) { var ks = Object.keys(M); if (ks.length === 1) m = M[ks[0]]; } return m && m.lados ? (m.lados[opLado(nome)] || null) : null; };
+    var fichas = [];
+    o.linhas.forEach(function (l) {
+      var pos = [l.pers1, l.pers2].filter(opTemPers); pos.sort(function (u, v) { return (opPosGrande(u) ? 1 : 0) - (opPosGrande(v) ? 1 : 0); });
+      pos.forEach(function (nome) { fichas.push({ l: l, nome: nome, mq: mqDe(l, nome) }); });
+    });
+    var okM = ap.estado === 'Aprovada';
+    var h = '<h2>OP digital' + (pr.op ? ' · ' + esc(pr.op) : '') + '</h2>';
+    if (!fichas.length) h += '<div class="card mut">Este orçamento não tem personalização.</div>';
+    h += fichas.map(function (f) {
+      var lado = opLado(f.nome), l = f.l, mq = f.mq, des = mq && mq.des ? mq.des : (logos.length ? 'data:' + logos[lado === 'C' ? 0 : logos.length - 1].tipo + ';base64,' + logos[lado === 'C' ? 0 : logos.length - 1].b64 : '');
+      var ped = {}; lerTam(l.tam).forEach(function (t) { ped[t.tam] = (ped[t.tam] || 0) + t.qtd; });
+      var ts = (typeof tamanhosDe === 'function' ? tamanhosDe(l.ref) : []).map(function (t) { return String(t).toUpperCase(); }).filter(function (t) { return ped[t]; });
+      Object.keys(ped).forEach(function (t) { if (ts.indexOf(t) < 0) ts.push(t); });
+      var med = mq ? 'Largura ' + fmtCm(mq.wcm) + ' cm × Altura ' + fmtCm(mq.hcm) + ' cm' + (mq.gola != null ? ' · topo a ≈ ' + Math.max(0, Math.round(mq.gola)) + ' cm da gola' : '') : 'Sem maquete: confirmar medidas e posição antes de estampar.';
+      return '<div class="opd-ficha"><div class="opd-top"><span class="opd-pos ' + (lado === 'C' ? 'c' : 'f') + '">' + esc(String(f.nome).toUpperCase()) + '</span><div><b>' + esc(nomeCurto(l.produto)) + '</b><div class="mut">Ref. ' + esc(l.ref || '') + ' · ' + esc(corSemCodigo(l.cor || '')) + ' · ' + l.qtd + ' peças</div></div></div>' +
+        '<div class="opd-st" style="margin:8px 0"><i class="' + (okM ? 'ok' : ap.estado === 'Alterações pedidas' ? 'mau' : 'no') + '">' + (okM ? '✓ Maquete aprovada' + (ap.data ? ' · ' + esc(String(ap.data).substring(0, 10)) : '') : ap.estado === 'Alterações pedidas' ? '✎ Cliente pediu alterações' : '! Maquete por aprovar') + '</i></div>' +
+        '<div class="opd-k2">Desenho a estampar</div><div class="opd-img">' +
+        (mq && mq.mock ? '<div><img src="' + esc(mq.mock) + '" alt="Maquete" onclick="window.open(this.src)"><span>Maquete · posição na peça</span></div>' : '') +
+        '<div class="des" style="background:' + esc(corParaHex(l.cor) || '#8a93a8') + '">' + (des ? '<img src="' + esc(des) + '" alt="Desenho" onclick="window.open(this.src)">' : '<span style="color:#fff">Falta o desenho</span>') + '<span>Desenho</span></div></div>' +
+        '<div class="opd-med' + (mq ? '' : ' alerta') + '">' + med + '</div>' +
+        '<div class="opd-k2">Tamanhos</div><div style="overflow-x:auto"><table class="opd-sz"><tr><th></th>' + ts.map(function (t) { return '<th>' + esc(t) + '</th>'; }).join('') + '<th>TOTAL</th></tr><tr><td>Pedido</td>' + ts.map(function (t) { return '<td>' + ped[t] + '</td>'; }).join('') + '<td>' + l.qtd + '</td></tr></table></div></div>';
+    }).join('');
+    h += '<div class="acts"><button class="btn" onclick="fichaProducao();setTimeout(function(){var z=$(\'opZona\');if(z)z.scrollIntoView({behavior:\'smooth\'})},200)">🖨 Imprimir ordem de produção (PDF)</button></div>';
+    OPD = { num: num, html: h }; var z2 = $('opDig'); if (z2 && ATUAL && ATUAL.num === num) z2.innerHTML = h;
+  }).catch(function () { var z3 = $('opDig'); if (z3) z3.innerHTML = '<div class="card mut">Não consegui carregar a OP digital.</div>'; });
 }
 function mudarFase(num, fase) {
   var o = PROD.lista.filter(function (x) { return x.num === num; })[0]; if (!o) return;
@@ -2049,7 +2133,7 @@ function desenharProd() {
   var p = PR, z = $('prodZona'); if (!z || !ATUAL || p.num !== ATUAL.num) return;
   var falta = Math.round((p.tC - p.pago) * 100) / 100;
   var cnc = CONCIR_OK(p);
-  var h = (cnc ? painelConcluir() : '') + '<h2>Produção' + (p.op ? ' · ' + esc(p.op) : '') + '</h2><div class="card"><div class="chips" style="flex-wrap:wrap">' + p.fases.map(function (f) {
+  var h = '<div id="opDig"></div>' + (cnc ? painelConcluir() : '') + '<h2>Produção' + (p.op ? ' · ' + esc(p.op) : '') + '</h2><div class="card"><div class="chips" style="flex-wrap:wrap">' + p.fases.map(function (f) {
       return '<button class="chip' + (f === p.fase ? ' on' : '') + '" onclick="faseRapida(' + js(f) + ')">' + esc(f) + '</button>'; }).join('') + '</div>' +
     '<div class="g2"><div><label>Fase</label><select id="pFase">' + opts(p.fases, p.fase) + '</select></div>' +
     '<div><label>Data de entrega</label><input id="pEnt" type="date" value="' + esc(p.entrega) + '"></div></div>' +
@@ -2071,7 +2155,7 @@ function desenharProd() {
     '<div><label>Data</label><input id="pgD" type="date" value="' + esc(D.hoje) + '"></div></div><label>Nota</label><input id="pgN" placeholder="ex.: sinal 50%">' +
     '<div class="acts"><button class="btn sec" onclick="registarPag()">Registar pagamento</button></div><div class="mut">Valor vazio = ' + (p.pago ? 'o que falta' : 'sinal de 50%') + '.</div>' +
     (!(p.pago > 0) && p.fase !== 'Entregue' ? '<div class="mut" style="margin-top:6px">Sinal de 50% (' + eur(Math.round(p.tC / 2 * 100) / 100) + ') indicado no orçamento — <b>opcional</b>, não impede encomendar nem produzir. <a href="#" onclick="mensagem(\'sinal\');return false">Pedir sinal</a></div>' : '') + '</div>';
-  $('prodZona').innerHTML = h;
+  $('prodZona').innerHTML = h; opDigital(p.num);
   if (OP_FOCO) { OP_FOCO = false; setTimeout(function () { var z = $('prodZona'); if (z) z.scrollIntoView({ behavior: 'smooth' }); }, 150); }
   if (cnc) setTimeout(function () { var z = $('cncZona'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
   if (AVAL_MSG && p.fase === 'Entregue') { AVAL_MSG = false; setTimeout(function () { enviarAvaliacao(p.num, true); }, 300); }
