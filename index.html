@@ -109,6 +109,13 @@
   .opd-k2{font-size:9px;letter-spacing:.2em;font-weight:700;color:var(--mut);text-transform:uppercase;margin:10px 0 6px}
   .opd-img{display:flex;gap:8px}.opd-img>div{flex:1;border-radius:10px;background:#f3f5f9;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;justify-content:center}
   .opd-img img{max-width:100%;max-height:220px;object-fit:contain;cursor:zoom-in}.opd-img span{font-size:9px;letter-spacing:.15em;font-weight:700;color:#4a5570;text-transform:uppercase}.opd-img .des span{color:#ffffffcc}
+  .opd-tg{cursor:pointer;user-select:none}.opd-mq{cursor:pointer;user-select:none;background:#eef1f7;color:#4a5570;border:2px solid transparent}
+  .opd-mq.on{color:#fff}.opd-mq.m-M1.on{background:#D9822B}.opd-mq.m-M2.on{background:#1E8E5A}.opd-mq.m-M3.on{background:#7B4FB8}.opd-mq.m-M4.on{background:#0E8C9B}.opd-mq.m-M5.on{background:#B8336A}.opd-mq.m-MA.on{background:#E8B923;color:#14213D}
+  .opd-in{width:100%;min-width:44px;box-sizing:border-box;text-align:center;font-weight:800;font-size:15px;border:1px solid var(--linha);border-radius:6px;padding:6px 2px;background:#f7f9fd}
+  .opd-in:focus{outline:2px solid #2E5597;background:#fff}.opd-in.def{color:#C0392B}
+  table.opd-sz tr.est td:first-child{color:#1E8E5A}table.opd-sz tr.def td:first-child{color:#C0392B}
+  table.opd-sz td.ok{color:#1E8E5A}table.opd-sz td.no{color:#b4651a}table.opd-sz td.mau{color:#C0392B}
+  .opd-res{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:15px}.opd-res b{color:#2E5597;font-size:18px}
   .opd-med{font-weight:900;color:#14213D;margin-top:8px}.opd-med.alerta{color:#b45309;font-weight:700}
   table.opd-sz{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--linha);border-radius:8px;overflow:hidden;font-size:13px}
   table.opd-sz th{background:#14213D;color:#fff;padding:6px 4px;font-size:11px}table.opd-sz td{text-align:center;padding:6px 4px;font-weight:800;border-top:1px solid var(--linha)}table.opd-sz td:first-child,table.opd-sz th:first-child{text-align:left;padding-left:8px}
@@ -2066,40 +2073,85 @@ function desenharProducao() {
   $('main').innerHTML = h;
   PROD.lista.forEach(function (o) { if (o.fase !== 'Entregue') opdThumb(o.num); });
 }
-// OP digital no detalhe: uma ficha por posição, igual à folha impressa
+// OP digital no detalhe: uma ficha por posição, igual à folha impressa.
+// O que a equipa regista (estampado/defeito por tamanho, checklist, máquina) fica na aba "OP digital" da folha.
 var OPD = null;
+var OPD_MAQS = ['M1', 'M2', 'M3', 'M4', 'M5', 'MA'];
+var OPD_CK = [['amostra', 'Amostra / strike off'], ['oks', 'OKs de embarque'], ['processo', 'Processo']];
 function opDigital(num) {
   var z = $('opDig'); if (!z) return;
-  if (OPD && OPD.num === num && OPD.html) { z.innerHTML = OPD.html; return; }
+  if (OPD && OPD.num === num && OPD.fichas) { opdDesenhar(); return; }
   z.innerHTML = '<div class="card mut" style="text-align:center">A carregar a OP digital…</div>';
-  Promise.all([call('apiAbrir', num), semFalha(logosDe(ATUAL.cliente, ATUAL.nif || '')), semFalha(call('apiMaqLados', num)), semFalha(call('apiProdAbrir', num))]).then(function (r) {
-    var o = r[0], logos = r[1] || [], M = r[2] || {}, pr = r[3] || {}, ap = pr.maqAp || {};
+  Promise.all([call('apiAbrir', num), semFalha(logosDe(ATUAL.cliente, ATUAL.nif || '')), semFalha(call('apiMaqLados', num)), semFalha(call('apiProdAbrir', num)), semFalha(call('apiOPDLer', num))]).then(function (r) {
+    var o = r[0], logos = r[1] || [], M = r[2] || {}, pr = r[3] || {}, dd = r[4] || {};
     var mqDe = function (l, nome) { var m = M[l.ref] || M[String(l.ref || '').split(' ')[0]] || M._ || null; if (!m) { var ks = Object.keys(M); if (ks.length === 1) m = M[ks[0]]; } return m && m.lados ? (m.lados[opLado(nome)] || null) : null; };
     var fichas = [];
     o.linhas.forEach(function (l) {
       var pos = [l.pers1, l.pers2].filter(opTemPers); pos.sort(function (u, v) { return (opPosGrande(u) ? 1 : 0) - (opPosGrande(v) ? 1 : 0); });
-      pos.forEach(function (nome) { fichas.push({ l: l, nome: nome, mq: mqDe(l, nome) }); });
+      pos.forEach(function (nome) {
+        var ped = {}; lerTam(l.tam).forEach(function (t) { ped[t.tam] = (ped[t.tam] || 0) + t.qtd; });
+        var ts = (typeof tamanhosDe === 'function' ? tamanhosDe(l.ref) : []).map(function (t) { return String(t).toUpperCase(); }).filter(function (t) { return ped[t]; });
+        Object.keys(ped).forEach(function (t) { if (ts.indexOf(t) < 0) ts.push(t); });
+        if (!ts.length) { ts = ['UN']; ped = { UN: Number(l.qtd) || 0 }; }
+        fichas.push({ l: l, nome: nome, mq: mqDe(l, nome), ped: ped, ts: ts, k: String(l.ref || '') + '|' + nome + '|' + String(l.cor || '') });
+      });
     });
-    var okM = ap.estado === 'Aprovada';
-    var h = '<h2>OP digital' + (pr.op ? ' · ' + esc(pr.op) : '') + '</h2>';
-    if (!fichas.length) h += '<div class="card mut">Este orçamento não tem personalização.</div>';
-    h += fichas.map(function (f) {
-      var lado = opLado(f.nome), l = f.l, mq = f.mq, des = mq && mq.des ? mq.des : (logos.length ? 'data:' + logos[lado === 'C' ? 0 : logos.length - 1].tipo + ';base64,' + logos[lado === 'C' ? 0 : logos.length - 1].b64 : '');
-      var ped = {}; lerTam(l.tam).forEach(function (t) { ped[t.tam] = (ped[t.tam] || 0) + t.qtd; });
-      var ts = (typeof tamanhosDe === 'function' ? tamanhosDe(l.ref) : []).map(function (t) { return String(t).toUpperCase(); }).filter(function (t) { return ped[t]; });
-      Object.keys(ped).forEach(function (t) { if (ts.indexOf(t) < 0) ts.push(t); });
-      var med = mq ? 'Largura ' + fmtCm(mq.wcm) + ' cm × Altura ' + fmtCm(mq.hcm) + ' cm' + (mq.gola != null ? ' · topo a ≈ ' + Math.max(0, Math.round(mq.gola)) + ' cm da gola' : '') : 'Sem maquete: confirmar medidas e posição antes de estampar.';
-      return '<div class="opd-ficha"><div class="opd-top"><span class="opd-pos ' + (lado === 'C' ? 'c' : 'f') + '">' + esc(String(f.nome).toUpperCase()) + '</span><div><b>' + esc(nomeCurto(l.produto)) + '</b><div class="mut">Ref. ' + esc(l.ref || '') + ' · ' + esc(corSemCodigo(l.cor || '')) + ' · ' + l.qtd + ' peças</div></div></div>' +
-        '<div class="opd-st" style="margin:8px 0"><i class="' + (okM ? 'ok' : ap.estado === 'Alterações pedidas' ? 'mau' : 'no') + '">' + (okM ? '✓ Maquete aprovada' + (ap.data ? ' · ' + esc(String(ap.data).substring(0, 10)) : '') : ap.estado === 'Alterações pedidas' ? '✎ Cliente pediu alterações' : '! Maquete por aprovar') + '</i></div>' +
-        '<div class="opd-k2">Desenho a estampar</div><div class="opd-img">' +
-        (mq && mq.mock ? '<div><img src="' + esc(mq.mock) + '" alt="Maquete" onclick="window.open(this.src)"><span>Maquete · posição na peça</span></div>' : '') +
-        '<div class="des" style="background:' + esc(corParaHex(l.cor) || '#8a93a8') + '">' + (des ? '<img src="' + esc(des) + '" alt="Desenho" onclick="window.open(this.src)">' : '<span style="color:#fff">Falta o desenho</span>') + '<span>Desenho</span></div></div>' +
-        '<div class="opd-med' + (mq ? '' : ' alerta') + '">' + med + '</div>' +
-        '<div class="opd-k2">Tamanhos</div><div style="overflow-x:auto"><table class="opd-sz"><tr><th></th>' + ts.map(function (t) { return '<th>' + esc(t) + '</th>'; }).join('') + '<th>TOTAL</th></tr><tr><td>Pedido</td>' + ts.map(function (t) { return '<td>' + ped[t] + '</td>'; }).join('') + '<td>' + l.qtd + '</td></tr></table></div></div>';
-    }).join('');
-    h += '<div class="acts"><button class="btn" onclick="fichaProducao();setTimeout(function(){var z=$(\'opZona\');if(z)z.scrollIntoView({behavior:\'smooth\'})},200)">🖨 Imprimir ordem de produção (PDF)</button></div>';
-    OPD = { num: num, html: h }; var z2 = $('opDig'); if (z2 && ATUAL && ATUAL.num === num) z2.innerHTML = h;
+    OPD = { num: num, fichas: fichas, logos: logos, pr: pr, d: { maquina: dd.maquina || '', check: dd.check || {}, qtd: dd.qtd || {} }, mudou: false };
+    if (ATUAL && ATUAL.num === num) opdDesenhar();
   }).catch(function () { var z3 = $('opDig'); if (z3) z3.innerHTML = '<div class="card mut">Não consegui carregar a OP digital.</div>'; });
+}
+function opdSoma(o) { return Object.keys(o || {}).reduce(function (s, k) { return s + (Number(o[k]) || 0); }, 0); }
+function opdDesenhar() {
+  var z = $('opDig'); if (!z || !OPD) return;
+  var D = OPD.d, pr = OPD.pr, ap = pr.maqAp || {}, okM = ap.estado === 'Aprovada', logos = OPD.logos;
+  var h = '<h2>OP digital' + (pr.op ? ' · ' + esc(pr.op) : '') + '</h2>';
+  // checklist + máquina
+  h += '<div class="opd-ficha"><div class="opd-k2" style="margin-top:0">Dentro de portas</div><div class="opd-st">' +
+    OPD_CK.map(function (c) { var on = !!D.check[c[0]]; return '<i class="opd-tg ' + (on ? 'ok' : 'no') + '" onclick="opdCk(\'' + c[0] + '\')">' + (on ? '✓ ' : '! ') + c[1] + '</i>'; }).join('') + '</div>' +
+    '<div class="opd-k2">Máquina</div><div class="opd-st">' + OPD_MAQS.map(function (m) { return '<i class="opd-mq m-' + m + (D.maquina === m ? ' on' : '') + '" onclick="opdMaq(\'' + m + '\')">' + (m === 'MA' ? 'MA · Mesa amostras' : m) + '</i>'; }).join('') +
+    (D.maquina ? '' : '<span class="mut" style="font-size:12px;align-self:center">por escolher</span>') + '</div></div>';
+  if (!OPD.fichas.length) h += '<div class="card mut">Este orçamento não tem personalização.</div>';
+  var totP = 0, totE = 0, totD = 0;
+  h += OPD.fichas.map(function (f, fi) {
+    var lado = opLado(f.nome), l = f.l, mq = f.mq, q = D.qtd[f.k] || { est: {}, def: {} };
+    var des = mq && mq.des ? mq.des : (logos.length ? 'data:' + logos[lado === 'C' ? 0 : logos.length - 1].tipo + ';base64,' + logos[lado === 'C' ? 0 : logos.length - 1].b64 : '');
+    var pTot = f.ts.reduce(function (s, t) { return s + (f.ped[t] || 0); }, 0), eTot = opdSoma(q.est), dTot = opdSoma(q.def);
+    totP += pTot; totE += eTot; totD += dTot;
+    var feito = eTot >= pTot && pTot > 0;
+    var med = mq ? 'Largura ' + fmtCm(mq.wcm) + ' cm × Altura ' + fmtCm(mq.hcm) + ' cm' + (mq.gola != null ? ' · topo a ≈ ' + Math.max(0, Math.round(mq.gola)) + ' cm da gola' : '') : 'Sem maquete: confirmar medidas e posição antes de estampar.';
+    var inp = function (tp, t) { var v = (q[tp] || {})[t] || ''; return '<td><input class="opd-in' + (tp === 'def' && v ? ' def' : '') + '" type="number" inputmode="numeric" min="0" value="' + v + '" onchange="opdQtd(' + fi + ',\'' + tp + '\',\'' + esc(t) + '\',this.value)"></td>'; };
+    return '<div class="opd-ficha"><div class="opd-top"><span class="opd-pos ' + (lado === 'C' ? 'c' : 'f') + '">' + esc(String(f.nome).toUpperCase()) + '</span><div><b>' + esc(nomeCurto(l.produto)) + '</b><div class="mut">Ref. ' + esc(l.ref || '') + ' · ' + esc(corSemCodigo(l.cor || '')) + ' · ' + l.qtd + ' peças</div></div></div>' +
+      '<div class="opd-st" style="margin:8px 0"><i class="' + (okM ? 'ok' : ap.estado === 'Alterações pedidas' ? 'mau' : 'no') + '">' + (okM ? '✓ Maquete aprovada' + (ap.data ? ' · ' + esc(String(ap.data).substring(0, 10)) : '') : ap.estado === 'Alterações pedidas' ? '✎ Cliente pediu alterações' : '! Maquete por aprovar') + '</i>' +
+      '<i class="' + (feito ? 'ok' : 'no') + '">' + (feito ? '✓ Estampado ' + eTot + '/' + pTot : '! Estampado ' + eTot + '/' + pTot) + '</i>' + (dTot ? '<i class="mau">' + dTot + ' com defeito</i>' : '') + '</div>' +
+      '<div class="opd-k2">Desenho a estampar</div><div class="opd-img">' +
+      (mq && mq.mock ? '<div><img src="' + esc(mq.mock) + '" alt="Maquete" onclick="window.open(this.src)"><span>Maquete · posição na peça</span></div>' : '') +
+      '<div class="des" style="background:' + esc(corParaHex(l.cor) || '#8a93a8') + '">' + (des ? '<img src="' + esc(des) + '" alt="Desenho" onclick="window.open(this.src)">' : '<span style="color:#fff">Falta o desenho</span>') + '<span>Desenho</span></div></div>' +
+      '<div class="opd-med' + (mq ? '' : ' alerta') + '">' + med + '</div>' +
+      '<div class="opd-k2">Tamanhos</div><div style="overflow-x:auto"><table class="opd-sz"><tr><th></th>' + f.ts.map(function (t) { return '<th>' + esc(t) + '</th>'; }).join('') + '<th>TOTAL</th></tr>' +
+      '<tr><td>Pedido</td>' + f.ts.map(function (t) { return '<td>' + (f.ped[t] || 0) + '</td>'; }).join('') + '<td>' + pTot + '</td></tr>' +
+      '<tr class="est"><td>Estampado</td>' + f.ts.map(function (t) { return inp('est', t); }).join('') + '<td class="' + (feito ? 'ok' : 'no') + '">' + eTot + '</td></tr>' +
+      '<tr class="def"><td>Com defeito</td>' + f.ts.map(function (t) { return inp('def', t); }).join('') + '<td class="' + (dTot ? 'mau' : '') + '">' + dTot + '</td></tr></table></div></div>';
+  }).join('');
+  if (OPD.fichas.length) h += '<div class="opd-res"><b>' + totE + '</b> de ' + totP + ' peças estampadas' + (totD ? ' · <b style="color:#C0392B">' + totD + '</b> com defeito' : '') + '</div>';
+  h += '<div class="acts"><button class="btn ok" id="opdGuardar" onclick="opdGuardar()"' + (OPD.mudou ? '' : ' disabled') + '>' + (OPD.mudou ? '💾 Guardar OP digital' : '✓ Guardado') + '</button>' +
+    '<button class="btn" onclick="fichaProducao();setTimeout(function(){var z=$(\'opZona\');if(z)z.scrollIntoView({behavior:\'smooth\'})},200)">🖨 Imprimir ordem de produção (PDF)</button></div>';
+  z.innerHTML = h;
+}
+function opdMudou() { OPD.mudou = true; var b = $('opdGuardar'); if (b) { b.disabled = false; b.textContent = '💾 Guardar OP digital'; } }
+function opdCk(k) { OPD.d.check[k] = !OPD.d.check[k]; OPD.mudou = true; opdDesenhar(); }
+function opdMaq(m) { OPD.d.maquina = OPD.d.maquina === m ? '' : m; OPD.mudou = true; opdDesenhar(); }
+function opdQtd(fi, tp, t, v) {
+  var f = OPD.fichas[fi]; if (!f) return;
+  var q = OPD.d.qtd[f.k] = OPD.d.qtd[f.k] || { est: {}, def: {} }; q[tp] = q[tp] || {};
+  var n = Math.max(0, Math.round(Number(v) || 0)); if (n) q[tp][t] = n; else delete q[tp][t];
+  OPD.mudou = true; opdDesenhar();
+}
+function opdGuardar() {
+  if (!OPD) return; var num = OPD.num;
+  call('apiOPDGuardar', num, OPD.d).then(function (r) {
+    if (!OPD || OPD.num !== num) return;
+    OPD.d = { maquina: r.maquina || '', check: r.check || {}, qtd: r.qtd || {} }; OPD.mudou = false; opdDesenhar(); msg('OP digital guardada.');
+  }).catch(function () {});
 }
 function mudarFase(num, fase) {
   var o = PROD.lista.filter(function (x) { return x.num === num; })[0]; if (!o) return;
