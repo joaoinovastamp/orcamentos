@@ -7,7 +7,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#111111">
-
 <meta name="claude:search" content="App de receção de guias de transporte de clientes de uma estamparia têxtil. Tira-se foto da guia, a app lê cliente, número, referências e quantidades, e guarda a guia numa lista por lançar. Para referências sem código, guarda-se também a foto do estampado. Parece um registo de entradas de armazém, a preto, branco e vermelho.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -165,7 +164,7 @@ div.procl a.pdf:has(img.pv){padding:0;overflow:hidden}div.procl a.pdf img.pv{hei
 dialog{border:0;padding:0;max-width:96vw;max-height:94vh;background:#000}
 dialog img{max-width:96vw;max-height:90vh;display:block}
 dialog button{position:absolute;top:8px;right:8px}
-#dlgPgs{max-height:94vh;overflow:auto}#dlgPgs img{width:min(96vw,900px);max-height:none;margin-bottom:4px;background:#fff}
+#dlgPgs{max-height:94vh;overflow:auto}#dlgDel{background:#b3261e;color:#fff;border-color:#b3261e}#dlgPgs img{width:min(96vw,900px);max-height:none;margin-bottom:4px;background:#fff}
 @media(prefers-reduced-motion:no-preference){.stamp{transition:transform .2s}.item:hover .stamp{transform:rotate(0)}}
 table.ano td{vertical-align:middle}table.ano td.l,table.ano th.l{text-align:left}
 table.ano img.th{width:46px;height:46px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;display:block;cursor:zoom-in}
@@ -273,7 +272,8 @@ table.ano .cod{font-weight:800;color:#1F3864;white-space:nowrap}table.ano .mut{c
 </section>
 </div>
 <div class="wrap" style="padding-top:0"><div class="modo"><span id="modoTxt"></span><span><input id="iPinG" type="password" inputmode="numeric" placeholder="PIN" style="width:110px;min-height:40px;display:none"> <button class="btn sm" id="bModo"></button></span></div></div>
-<dialog id="dlg"><img id="dlgImg" alt="Foto ampliada"><div id="dlgPgs" class="hide"></div><button class="btn sm" id="dlgX">Fechar</button></dialog>
+<dialog id="dlg"><img id="dlgImg" alt="Foto ampliada"><div id="dlgPgs" class="hide"></div><button class="btn sm danger hide" id="dlgDel" type="button">🗑 Apagar esta foto</button> <button class="btn sm" id="dlgX">Fechar</button></dialog>
+
 
 <style>#bLer{display:none!important}
 #pinOv{position:fixed;inset:0;background:var(--bg,#fff);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -425,13 +425,19 @@ $('lines').addEventListener('click',e=>{const t=e.target;
 });
 $('bAdd').onclick=()=>{linhas.push(blankLine());renderLines()};
 
-function zoom(u){$('dlgPgs').classList.add('hide');$('dlgPgs').innerHTML='';$('dlgImg').classList.remove('hide');$('dlgImg').src=u;try{$('dlg').showModal()}catch(e){}}
+function zoom(u){$('dlgDel').classList.add('hide');$('dlgPgs').classList.add('hide');$('dlgPgs').innerHTML='';$('dlgImg').classList.remove('hide');$('dlgImg').src=u;try{$('dlg').showModal()}catch(e){}}
 async function zoomPdf(u){const m=$('mProd');m.className='msg';m.textContent='A abrir o PDF…';
   try{const b=await (await fetch(u)).blob();const pgs=await pdfPages(b);
     $('dlgImg').classList.add('hide');$('dlgPgs').innerHTML=pgs.map((p,i)=>`<img src="${URL.createObjectURL(p)}" alt="Página ${i+1}">`).join('');$('dlgPgs').classList.remove('hide');
     try{$('dlg').showModal()}catch(e){}m.textContent=''}
   catch(e){m.className='msg err';m.textContent='Não consegui abrir este PDF.'}}
 $('dlgX').onclick=()=>$('dlg').close();
+let zDel=null;
+function zoomDel(id){zDel=null;const b=$('dlgDel');b.textContent='🗑 Apagar esta foto';b.dataset.ok='';const tem=!!id&&guias.some(g=>[...(g.processo||[]),...(g.fotosQC||[])].some(f=>f&&f.id===id));b.classList.toggle('hide',!tem);if(tem)zDel=id}
+$('dlgDel').onclick=async()=>{const b=$('dlgDel');if(!zDel||!db)return;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Tocar outra vez para apagar';return}
+  b.disabled=true;try{for(const g of guias){const p=(g.processo||[]).filter(f=>!(f&&f.id===zDel)),q=(g.fotosQC||[]).filter(f=>!(f&&f.id===zDel));
+    if(p.length!==(g.processo||[]).length||q.length!==(g.fotosQC||[]).length){const u={atualizadaEm:stamp()};if(g.processo)u.processo=p;if(g.fotosQC)u.fotosQC=q;await db.doc('guias/'+g.id).update(u);Object.assign(g,u)}}
+    zDel=null;$('dlg').close();renderProd()}catch(e){b.textContent='Não consegui apagar. Tenta outra vez.';b.dataset.ok=''}b.disabled=false};
 
 $('bLer').onclick=async()=>{
   const m=$('mLer');m.className='msg';m.textContent='A ler a guia… (pode demorar uns segundos)';$('bLer').disabled=true;
@@ -716,7 +722,7 @@ document.querySelectorAll('.tipob [data-tipo]').forEach(b=>b.onclick=()=>setTipo
 $('cliF').onchange=e=>{prodCli=e.target.value;renderProd()};$('tipoF').onchange=()=>renderProd();
 function ls_get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ls_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-$('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op');const pa=t.closest&&t.closest('a.pdf');if(pa){e.preventDefault();zoomPdf(pa.getAttribute('href'));return}if(t.dataset&&t.dataset.zimg){if(t.src)zoom(t.src);return}if(!opEl||!db)return;const gid=opEl.dataset.g,g=guias.find(x=>x.id===gid);
+$('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op');const pa=t.closest&&t.closest('a.pdf');if(pa){e.preventDefault();$('dlgDel').classList.add('hide');zoomPdf(pa.getAttribute('href'));zoomDel(pa.dataset.fid||String(pa.getAttribute('href')||'').slice(7));return}if(t.dataset&&t.dataset.zimg){const sa=t.getAttribute('src')||'';if(t.src)zoom(t.src);zoomDel(sa.startsWith('/_blob/')?sa.slice(7):(t.dataset.fid||''));return}if(!opEl||!db)return;const gid=opEl.dataset.g,g=guias.find(x=>x.id===gid);
   if(t.dataset&&t.dataset.print){imprimirOP(g,t);return}
   const ckb=t.closest('[data-ck]');if(ckb){const k=ckb.dataset.ck,pr=procDe(g);if(k==='processo'&&pr.length){window.open('/_blob/'+pr[0].id,'_blank','noopener');return}
     const val=!((g.checklist||{})[k]),os=new Set(ofsDe(g)),alvo=guias.filter(x=>x===g||ofsDe(x).some(o=>os.has(o)));
@@ -1148,8 +1154,51 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();
   db.collection('anos').onSnapshot(s=>{anos={};for(const d of s.docs){const x=d.data();if(x&&x.ano&&x.url)anos[String(x.ano)]=x}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
   db.collection('estampados').onSnapshot(s=>{estampados={};for(const d of s.docs){const x=d.data();if(x&&x.codigo)estampados[estKey(x.codigo)]=x}if(!$('vProd').classList.contains('hide'))renderProd()},()=>{});
   db.collection('registos').onSnapshot(s=>{registos=s.docs.map(d=>d.data());if(!$('vProd').classList.contains('hide'))renderProd()},()=>{});
-  db.collection('guias').onSnapshot(s=>{clearTimeout(t);guias=s.docs.map(d=>d.data()).sort((a,b)=>String(b.criadaEm).localeCompare(String(a.criadaEm)));renderList();if(!$('vBal').classList.contains('hide'))renderBal();if(!$('vProd').classList.contains('hide'))renderProd()},
+  db.collection('guias').onSnapshot(s=>{clearTimeout(t);guias=s.docs.map(d=>d.data()).sort((a,b)=>String(b.criadaEm).localeCompare(String(a.criadaEm)));renderList();agendarDrive();if(!$('vBal').classList.contains('hide'))renderBal();if(!$('vProd').classList.contains('hide'))renderProd()},
     ()=>{clearTimeout(t);$('lEmpty').textContent='Erro ao carregar as guias.'});
+  // Espelho de ficheiros para o Google Drive (versão do telemóvel do Ângelo lê de lá)
+  let fich={},espC={},mcpD=null,dvBusy=false,dvTimer=null;
+  if(!window.LG_GH)db.collection('espelho').onSnapshot(s=>{for(const d of s.docs){const x=d.data();const id=d.id||(x&&x.codigo?'est_'+estKey(x.codigo):'');if(id&&x)espC[id]=JSON.stringify(x)}},()=>{});const PASTA_DRIVE='1tHyyvXFO6qdLTz3T0gC0xSTysFE1ve4H';
+  if(!window.LG_GH)db.collection('ficheiros').onSnapshot(s=>{fich={};for(const d of s.docs){const x=d.data();if(x&&x.aid)fich[x.aid]=x}agendarDrive()},()=>{});
+  if(!window.LG_GH)claude.use('mcp').then(m=>{mcpD=m;agendarDrive()}).catch(()=>{});
+  function agendarDrive(){clearTimeout(dvTimer);dvTimer=setTimeout(()=>espelharDrive().catch(()=>{}),4000)}
+  const b64d=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(b)});
+  async function upDrive(blob,nome,tipo,fa){
+    if(/^image\//.test(tipo)){let b=blob;for(const mx of [2000,1600,1200,900]){if(b.size<=600000)break;b=await shrink(blob,mx)}blob=b;tipo='image/jpeg';if(!/\.jpe?g$/i.test(nome))nome=nome.replace(/\.\w+$/,'')+'.jpg'}
+    const content=await b64d(blob);
+    const r=await mcpD.callTool('Google Drive','create_file',{title:nome,contentMimeType:tipo,base64Content:content,parentId:PASTA_DRIVE,disableConversionToGoogleType:true});
+    const p=r.payload||{};if(!p.id)throw new Error('sem id');return p.id}
+  async function espelharDrive(){
+    if(dvBusy||!mcpD||!db||!guias.length)return;dvBusy=true;
+    try{let fa=false;try{fa=!!(await mcpD.listTools()).fileArgs}catch(e){}
+      // 1) ficheiros carregados no telemóvel (id "drive:…") → trazer para a app
+      if(assets)for(const g of guias){let mud=false;const fix=async arr=>{for(const f of arr||[]){const id=typeof f==='string'?f:f&&f.id;if(!id||!String(id).startsWith('drive:'))continue;
+          const did=id.slice(6);try{const r=await mcpD.callTool('Google Drive','download_file_content',{fileId:did});const p=r.payload||{};const b64=p.content||p.base64Content||p.data||(typeof p==='string'?p:'');if(!b64)continue;
+            const tipo=(typeof f==='object'&&f.tipo)||p.mimeType||'image/jpeg';const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const a=await assets.upload(new Blob([bin],{type:tipo}));
+            await db.doc('ficheiros/'+a.id).set({aid:a.id,drive:[did],nome:(typeof f==='object'&&f.nome)||'',quando:stamp(),origem:'telemovel'});
+            if(typeof f==='object'){f.id=a.id}else{arr[arr.indexOf(f)]=a.id}mud=true}catch(e){}}};
+        await fix(g.processo);await fix(g.fotosQC);await fix(g.fotosGuia);
+        if(mud)await db.doc('guias/'+g.id).update({processo:g.processo||[],fotosQC:g.fotosQC||[],fotosGuia:g.fotosGuia||[]})}
+      // 2) ficheiros da app que ainda não estão no Drive → enviar (PDF vai como imagens, uma por página)
+      const lista=[];
+      for(const g of guias){for(const f of g.fotosGuia||[])lista.push({id:f,nome:'Guia '+(g.numeroGuia||g.op||g.id)+'.jpg'});
+        for(const f of [...(g.processo||[]),...(g.fotosQC||[])])if(f&&f.id)lista.push({id:f.id,nome:f.nome||'foto.jpg',tipo:f.tipo})}
+      for(const e of Object.values(estampados||{}))if(e&&e.foto)lista.push({id:e.foto,nome:'Desenho '+e.codigo+'.jpg'});
+      let n=0,falhas=0,erro='';
+      for(const f of lista){if(!f.id||String(f.id).startsWith('drive:')||fich[f.id])continue;
+        try{const b=await (await fetch('/_blob/'+f.id)).blob();const pdf=(f.tipo||b.type)==='application/pdf'||/\.pdf$/i.test(f.nome);const ids=[];
+          if(pdf){const pgs=await pdfPages(new File([b],'p.pdf',{type:'application/pdf'}));const base=String(f.nome).replace(/\.pdf$/i,'');
+            for(let i=0;i<pgs.length;i++)ids.push(await upDrive(pgs[i],base+' p'+(i+1)+'.jpg','image/jpeg',fa))}
+          else ids.push(await upDrive(b,/\.\w+$/.test(f.nome)?f.nome:f.nome+'.jpg',b.type||'image/jpeg',fa));
+          const x={aid:f.id,drive:ids,nome:f.nome,pdf,quando:stamp()};fich[f.id]=x;await db.doc('ficheiros/'+f.id).set(x);n++}
+        catch(e){falhas++;erro=((e&&e.code)||'')+' '+String((e&&e.message)||e).slice(0,300)+(e&&e.result?' | '+JSON.stringify(e.result).slice(0,300):'');if(falhas>=3&&!n)break;if(e&&['needs_reauth','server_not_connected','not_in_manifest','blocked_by_policy','approval_required','held_export','not_granted','capability_disabled'].includes(e.code))break}}
+      if(n||falhas)await db.doc('config/drive').set({quando:stamp(),enviados:n,falhas,erro,fa});
+      // 3) versão com ids do Drive, por guia e por desenho, para o Claude copiar para a folha do telemóvel
+      const mp=f=>{const x=f&&fich[f.id];if(!x)return [];return x.drive.map((d,i)=>({id:d,nome:x.pdf?String(f.nome||'').replace(/\.pdf$/i,'')+' p'+(i+1)+'.jpg':(f.nome||''),tipo:'image/jpeg',quando:f.quando||'',operador:f.operador||''}))};
+      for(const g of guias){const v={processo:(g.processo||[]).flatMap(mp),fotosQC:(g.fotosQC||[]).flatMap(mp),fotosGuia:(g.fotosGuia||[]).flatMap(id=>(fich[id]||{}).drive||[])};
+        const k=JSON.stringify(v);if(espC[g.id]!==k){espC[g.id]=k;await db.doc('espelho/'+g.id).set(v)}}
+      for(const e of Object.values(estampados||{})){const d=e&&e.foto&&(fich[e.foto]||{}).drive;if(!d)continue;const id='est_'+estKey(e.codigo);const v={codigo:e.codigo,foto:d[0],quando:e.quando||''};const k=JSON.stringify(v);if(espC[id]!==k){espC[id]=k;await db.doc('espelho/'+id).set(v)}}
+    }finally{dvBusy=false}}
 })();
 }
 </script>
