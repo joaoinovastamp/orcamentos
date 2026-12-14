@@ -104,11 +104,84 @@ table.gr input{width:64px;min-height:44px;padding:6px;text-align:right}table.gr 
 .diff{color:var(--warn);font-weight:700}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.kpi{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--card)}.kpi b{display:block;font-size:clamp(24px,6vw,34px);font-weight:800;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}.kpi.big{border:2px solid var(--ink)}.kpi.big b{color:var(--red)}
 table.bal{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}table.bal th{text-align:right;font-size:12px;color:var(--mut);padding:4px 6px;border-bottom:2px solid var(--ink)}table.bal th:first-child,table.bal td:first-child{text-align:left}table.bal td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}table.bal tr[data-bg]{cursor:pointer}table.bal tr[data-bg]:hover td{background:var(--card)}table.bal td.ec{font-weight:800}table.bal td.of{font-weight:800;font-size:17px}table.bal tr.det td{background:var(--card);text-align:left;padding:10px}
+.estrip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.estrip figure{margin:0;width:110px;text-align:center}.estrip img{width:110px;height:90px;object-fit:contain;background:#fff;border:1.5px solid var(--line);border-radius:4px;cursor:zoom-in;display:block}.estrip figcaption{font-size:12px;font-weight:700;margin-top:2px;overflow-wrap:anywhere}.estrip .nof span{display:flex;align-items:center;justify-content:center;width:110px;height:90px;border:1.5px dashed var(--line);border-radius:4px;font-size:12px;color:var(--mut);cursor:pointer}.estrip a.pdf{display:flex;align-items:center;justify-content:center;width:110px;height:90px;border:1.5px solid var(--line);border-radius:4px;color:inherit;text-decoration:none;font-size:13px;font-weight:700}
+/* Tema igual à app de Orçamentos INOVASTAMP */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--azul:#1F3864;--azul2:#2E5597;--txt:#1c2330;--bg:#F3F5F9;--ink:#1F3864;--mut:#6b7385;--line:#e3e7ef;--card:#fff;--red:#C0392B;--ok:#1E8E5A;--warn:#D9822B;--amarelo:#FFF6C2}
+body{background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,.ofn,.opn,.op h3,.stamp,nav button,.btn,.filters button,input,textarea,select,.kpi b,div.tipob button{font-family:inherit!important;font-stretch:normal!important}
+header{background:var(--azul);color:#fff;border-top:0;padding:12px 16px;border-radius:12px;margin-top:4px}
+header h1{color:#fff;font-size:clamp(24px,5vw,32px)}header .sub{color:rgba(255,255,255,.8)}
+header .btn{background:rgba(255,255,255,.15);color:#fff;border:0}
+nav button{border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:20px;font-weight:600;font-size:14px;min-height:42px;padding:8px 12px}
+nav button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+h2{color:var(--azul);border-top:0;font-size:17px;font-weight:700;margin:18px 2px 8px}
+.btn{border:0;border-radius:10px;background:#e6ebf4;color:var(--azul);font-weight:600}
+.btn.pri{background:var(--azul);color:#fff}.btn.blk{background:var(--azul2);color:#fff}
+input,textarea,select{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--azul2);outline-offset:0}
+.cam{border:2px dashed var(--azul2);background:#fff;border-radius:12px;color:var(--azul)}
+.line,.art,.pr,.kpi,.note,.ask{border-radius:12px}
+.line{background:#fff;border:0;border-left:4px solid var(--azul2);box-shadow:0 1px 2px rgba(0,0,0,.06)}.line.nc{border-left-color:var(--red)}
+.art{background:#fff;border:0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.op{background:#fff;border-top:0;border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin:12px 0}
+.ofn{color:var(--azul)}.ofn small{color:var(--mut)}
+.opn{background:var(--azul2);border-radius:10px}
+.clih{color:var(--azul)}
+.item{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;border-bottom:0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.stamp{transform:none!important;border:0;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;background:#e9edf5;color:var(--azul)}
+.s-por_lancar,.s-proposta{background:#fbe5e3;color:#C0392B}.s-a_lancar,.s-a_preparar{background:#e3eefc;color:#2259a8}.s-lancada{background:#e2f5ea;color:#1E8E5A}.s-duvida,.s-producao{background:#fff0dd;color:#b4651a}.s-fechada{background:#1E8E5A;color:#fff}
+.steps i.on{background:var(--azul)}.steps i.cur{background:var(--warn)}
+.filters button{border-radius:20px;border:1px solid var(--line);background:#fff}.filters button[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+.kpi{background:#fff;border:0;box-shadow:0 1px 2px rgba(0,0,0,.06)}.kpi b{color:var(--azul)}.kpi.big{border:2px solid var(--azul)}.kpi.big b{color:var(--azul)}
+table.bal th{border-bottom-color:var(--azul)}
+.bar i{background:var(--ok)}
+div.tipob button[aria-pressed=true]{border-color:var(--azul);background:#e3eefc}
+span.oab{background:var(--azul2)}
+.modo{border-top-color:var(--line)}
+/* Máquina: cada uma com a sua cor, diferente do azul da OP */
+.maqb{background:var(--warn);color:#fff;border-radius:20px;padding:6px 14px;font-size:17px;font-weight:800}
+.maqb.m-M1{background:#D9822B}.maqb.m-M2{background:#1E8E5A}.maqb.m-M3{background:#7B4FB8}.maqb.m-M4{background:#0E8C9B}.maqb.m-M5{background:#B8336A}.maqb.m-MA{background:var(--amarelo);color:#6b5400;border:1px solid #eadb85}
+nav button{flex:1 1 90px}
+figure.qcf{margin:0;text-align:center}figure.qcf img{height:90px;border-radius:6px;cursor:zoom-in;background:#fff;display:block}figure.qcf figcaption{font-size:11px;color:var(--mut);margin-top:2px}
+.cklist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}.ckt{font-size:13px;color:var(--mut);font-weight:600}
+.ck{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;min-height:34px}.ck.on{background:#e2f5ea;border-color:#bfe3cf;color:var(--ok)}
+.ckver{font-size:13px;font-weight:600;color:var(--azul2);text-decoration:none;padding:5px 6px}
+.ck{background:#fff0dd;border-color:#f3d1a6;color:#b4651a}.ck.on{background:#e2f5ea;border-color:#bfe3cf;color:#1E8E5A}
+.op{padding:0 0 12px;overflow:hidden}.op>*:not(.ophd){margin-left:14px;margin-right:14px}
+.op .ophd{background:linear-gradient(90deg,#101b31,#1F3864);color:#fff;padding:12px 14px 14px;margin:0 0 10px;position:relative}
+.op .ophd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#a63193,#6651a9,#3081c9)}
+.op .ophd .ofn{color:#fff}.op .ophd .ofn small{color:#aeb8cc;letter-spacing:.18em}
+.op .ophd .opn{background:linear-gradient(135deg,#a63193,#6651a9)}
+.op .ophd .pcs{color:#cfd6e3}.op .ophd .pcs b{color:#7fc4ff}
+.clih{color:#2E5597}.art .hd b{color:#2E5597}.estrip figcaption{color:#2E5597}
+.kpi.big b{color:#A8216E}
+
+.estrip a.pdf img.pv{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px;display:block}
+div.procl a.pdf:has(img.pv){padding:0;overflow:hidden}div.procl a.pdf img.pv{height:90px;width:auto;display:block;background:#fff}
+.op .ophd .ofmod{font-size:clamp(15px,3.8vw,21px);font-weight:800;color:#fff;max-width:min(60%,340px);line-height:1.15;text-transform:uppercase;letter-spacing:.01em}
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}.plcol{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.plcol h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plcol h3 small{color:var(--mut);font-weight:600}.pl{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;background:#f7f9fd}.pl b{color:#1F3864;font-size:17px}.pl .plm{font-weight:700;font-size:13px;text-transform:uppercase;color:#2E5597}.pl select{margin-top:6px;min-height:38px;padding:4px 8px}.pl.plnow{border:2px solid var(--ok);background:#eefaf3}.plpos{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:2px}.pl.plnow .plpos{color:var(--ok)}.plpos .btn{min-height:30px;padding:2px 10px}select.pladd{margin-top:8px;min-height:40px;border-style:dashed}
 .hide{display:none!important}
 dialog{border:0;padding:0;max-width:96vw;max-height:94vh;background:#000}
 dialog img{max-width:96vw;max-height:90vh;display:block}
 dialog button{position:absolute;top:8px;right:8px}
+#dlgPgs{max-height:94vh;overflow:auto}#dlgPgs img{width:min(96vw,900px);max-height:none;margin-bottom:4px;background:#fff}
 @media(prefers-reduced-motion:no-preference){.stamp{transition:transform .2s}.item:hover .stamp{transform:rotate(0)}}
+table.ano td{vertical-align:middle}table.ano td.l,table.ano th.l{text-align:left}
+table.ano img.th{width:46px;height:46px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;display:block;cursor:zoom-in}
+table.ano .ph{width:46px;height:46px;border:1px dashed var(--line);border-radius:6px;display:block}
+table.ano tr[data-ak]{cursor:pointer}table.ano tr[data-ak]:hover td{background:#f3f6fc}
+table.ano tr.det td{background:#f7f9fd;text-align:left}
+table.ano .cod{font-weight:800;color:#1F3864;white-space:nowrap}table.ano .mut{color:var(--mut);font-size:13px}
+.anoal{border-radius:10px;padding:9px 12px;margin:6px 0;font-size:14px;cursor:pointer}.anoal.no{background:#fff0dd;color:#8a4a10}.anoal.ok{background:#e2f5ea;color:#1E6B45}
+.anoal b{font-size:16px}
+.tagp{display:inline-block;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700}.tagp.ok{background:#e2f5ea;color:#1E8E5A}.tagp.no{background:#fff0dd;color:#b4651a}
+.anog{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.anog .gc{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.anog .gc h4{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.anog svg{width:100%;height:auto;display:block}.anog .gl{grid-column:1/-1}
+.podw{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:8px}.podc{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.podc h4{margin:0 0 8px;font-size:15px;color:#1F3864}.pod{display:flex;align-items:flex-end;gap:6px}.pod>div{flex:1;text-align:center}.pod .bl{border-radius:8px 8px 0 0;color:#fff;font-weight:800;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px}.pod .p1 .bl{height:86px;background:linear-gradient(#e0b93a,#b8901c)}.pod .p2 .bl{height:64px;background:linear-gradient(#aab4c6,#7f8aa0)}.pod .p3 .bl{height:48px;background:linear-gradient(#cf8c55,#a3622f)}.pod .mm{font-weight:800;color:#1F3864;font-size:14px}.pod .vv{font-size:12px;color:var(--mut);margin-bottom:4px}
+.anoleg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:4px 0}.anoleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.anocb{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0 10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.anocb img{width:84px;height:52px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}.anocb .ph{width:84px;height:52px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);text-align:center}.anocb b{color:#1F3864;font-size:16px}
 </style>
 </head>
 <body>
@@ -157,13 +230,26 @@ dialog button{position:absolute;top:8px;right:8px}
 <datalist id="dlOper"></datalist><datalist id="dlMaq"><option value="M1"><option value="M2"><option value="M3"><option value="M4"><option value="M5"><option value="MA"></datalist>
 
 <div class="actions sync-g"><button class="btn blk sm" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub sync-g" data-synctxt="1"></p>
-<div id="gra"></div>
+<div id="pvista"></div><div id="gra"></div>
 <div id="ops"></div>
 <div class="empty" id="pEmpty">Nenhuma OP lançada.</div>
 <div class="msg" id="mProd"></div>
 </section>
 <section id="vBal" class="hide">
-<h2>Balanço: entradas e saídas</h2>
+<h2>Balanço anual</h2>
+<p class="sub">Dados do Atom Gest: OPs do ano (concluídas e em curso), estampados usados, desenhos criados e faturas onde cada OP foi faturada.</p>
+<div class="row"><div><label for="anoSel">Ano</label><select id="anoSel"></select></div><div><label for="anoCli">Cliente</label><select id="anoCli"></select></div><div><label for="anoQ">Procurar</label><input id="anoQ" type="search" placeholder="Estampado, OF, OP ou fatura"></div></div>
+<p class="sub" id="anoInfo"></p>
+<div id="anoCliBar"></div>
+<div id="anoK"></div>
+<div id="anoAl"></div>
+<h2 style="font-size:19px">Comparação entre anos</h2>
+<div id="anoG"></div>
+<div class="filters" id="anoTabs" style="margin-top:14px"><button data-at="est" aria-pressed="true">Por estampado</button><button data-at="des" aria-pressed="false">Desenhos do ano</button><button data-at="of" aria-pressed="false">Por OF</button><button data-at="cli" aria-pressed="false">Por cliente</button></div>
+<div class="actions" style="margin-top:6px"><button class="btn sm" id="anoCsv">Exportar esta tabela (CSV)</button></div>
+<div class="scroll"><table class="bal ano" id="anoT"></table></div><div class="actions" id="anoMais"></div>
+<div class="msg" id="mAno"></div>
+<h2 style="margin-top:28px">Entradas e saídas (guias)</h2>
 <p class="sub">Entrada = peças das guias dos clientes. Saída = peças nas guias de remessa. Em casa = entrada menos saída. Conta-se em peças (cada peça pode levar vários estampados).</p>
 <div class="row"><div><label for="balCli">Cliente</label><select id="balCli"></select></div><div><label for="balDe">Movimentos de</label><input id="balDe" type="date"></div><div><label for="balAte">até</label><input id="balAte" type="date"></div></div>
 <div class="row"><div><label for="balQ">Procurar OF</label><input id="balQ" type="search" placeholder="OF, OP ou guia"></div><div><label class="chk" style="margin-top:34px"><input type="checkbox" id="balAll"> Mostrar OF já entregues</label></div></div>
@@ -186,7 +272,7 @@ dialog button{position:absolute;top:8px;right:8px}
 </section>
 </div>
 <div class="wrap" style="padding-top:0"><div class="modo"><span id="modoTxt"></span><span><input id="iPinG" type="password" inputmode="numeric" placeholder="PIN" style="width:110px;min-height:40px;display:none"> <button class="btn sm" id="bModo"></button></span></div></div>
-<dialog id="dlg"><img id="dlgImg" alt="Foto ampliada"><button class="btn sm" id="dlgX">Fechar</button></dialog>
+<dialog id="dlg"><img id="dlgImg" alt="Foto ampliada"><div id="dlgPgs" class="hide"></div><button class="btn sm" id="dlgX">Fechar</button></dialog>
 
 <style>#bLer{display:none!important}
 #pinOv{position:fixed;inset:0;background:var(--bg,#fff);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -223,7 +309,18 @@ const b64=blob=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok
 const assets={upload:async blob=>call('upload','foto-'+Date.now()+(blob.type==='application/pdf'?'.pdf':'.jpg'),blob.type||'image/jpeg',await b64(blob))};
 const comments={canSendToClaude:async()=>'available',anchorFor:async()=>({}),
   sendToClaude:async({text})=>{const id='p'+Date.now().toString(36);await db.doc('pedidos/'+id).set({id,text,estado:'novo',quando:new Date().toISOString()});return{threadId:id,commentId:id}}};
-window.claude={use:async n=>{await ready;return({db,assets,comments}[n]||null)}};
+
+// downloads: ficheiros .html (folha da OP) abrem num separador para imprimir; o resto descarrega
+const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.html$/i.test(filename)?'text/html':'text/csv'});const u=URL.createObjectURL(b);
+  if(/\.html$/i.test(filename)){const w=window.open(u,'_blank');if(!w)location.href=u;return{ok:true}}
+  const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{ok:true}}};
+// ficheiros /_blob/<id> (fotos e PDFs guardados no Drive) pedidos pela app
+const f0=window.fetch.bind(window);
+window.fetch=async(u,o)=>{const s=typeof u==='string'?u:(u&&u.url)||'';const k=s.indexOf('/_blob/');
+  if(k>=0&&(k===0||s.startsWith(location.origin))){const id=s.slice(k+7);let d='';try{d=await call('file',id)}catch(e){}if(!String(d).startsWith('data:')){try{d=await call('thumb',id)}catch(e){}}
+    if(String(d).startsWith('data:'))return f0(d);return new Response('',{status:404})}
+  return f0(u,o)};
+window.claude={use:async n=>{await ready;return({db,assets,comments,downloads}[n]||null)}};
 // miniaturas das fotos guardadas no Drive
 const cache={};
 new MutationObserver(()=>{for(const im of document.querySelectorAll('img[src^="/_blob/"]')){const id=im.getAttribute('src').slice(7);im.removeAttribute('src');im.dataset.fid=id;
@@ -248,7 +345,7 @@ const ETAPAS=['Recebida','Códigos','OP','Produção','Remessa'];
 const temCodigos=g=>(g.linhas||[]).length>0&&(g.linhas||[]).every(l=>l.codigo&&!l.semCodigo);
 const propDeLinhas=g=>(g.linhas||[]).map((l,i)=>({linhaGuia:i+1,codigo:l.codigo,descricao:[l.parte,l.descricao].filter(Boolean).join(' '),quantidade:l.quantidade,novo:false}));
 const stepsHtml=g=>{const n=ETAPA[g.estado]||1;return `<div class="steps" aria-label="Etapa ${n} de 5">${ETAPAS.map((e,i)=>`<i class="${i<n?'on':i===n?'cur':''}" title="${e}"></i>`).join('')}</div><div class="steps-l">${ETAPAS.map((e,i)=>i<n?'✓ '+e:e).join(' · ')}</div>`};
-let remessas=[],balOpen=null;
+let remessas=[],balOpen=null,estampados={};
 let modo=(()=>{try{return localStorage.getItem('lg_modo')||'operador'}catch(e){return 'operador'}})(),pinG=null,prodCli='',registos=[],prodOpen=null,prodExp=new Set(),db=null,assets=null,sample=null,comments=null,guias=[],vista='pend',filtro='all',editId=null;
 let fotos=[]; // {id,url} ou {blob,url}
 let linhas=[];
@@ -327,7 +424,12 @@ $('lines').addEventListener('click',e=>{const t=e.target;
 });
 $('bAdd').onclick=()=>{linhas.push(blankLine());renderLines()};
 
-function zoom(u){$('dlgImg').src=u;try{$('dlg').showModal()}catch(e){}}
+function zoom(u){$('dlgPgs').classList.add('hide');$('dlgPgs').innerHTML='';$('dlgImg').classList.remove('hide');$('dlgImg').src=u;try{$('dlg').showModal()}catch(e){}}
+async function zoomPdf(u){const m=$('mProd');m.className='msg';m.textContent='A abrir o PDF…';
+  try{const b=await (await fetch(u)).blob();const pgs=await pdfPages(b);
+    $('dlgImg').classList.add('hide');$('dlgPgs').innerHTML=pgs.map((p,i)=>`<img src="${URL.createObjectURL(p)}" alt="Página ${i+1}">`).join('');$('dlgPgs').classList.remove('hide');
+    try{$('dlg').showModal()}catch(e){}m.textContent=''}
+  catch(e){m.className='msg err';m.textContent='Não consegui abrir este PDF.'}}
 $('dlgX').onclick=()=>$('dlg').close();
 
 $('bLer').onclick=async()=>{
@@ -491,6 +593,12 @@ function artigosDe(g){
   return L.filter(l=>l.codigo).map(l=>({codigo:l.codigo,descricao:[l.parte,l.descricao].filter(Boolean).join(' '),quantidade:+l.quantidade||0,grid:parseTam(l),foto:l.fotoEstampado||null}));
 }
 const somaReg=r=>Object.values(r.qtd||{}).reduce((s,c)=>s+Object.values(c).reduce((a,n)=>a+(+n||0),0),0);
+const estKey=c=>String(c||'').trim().toUpperCase().replace(/[\/\s]+/g,'_');
+const fotoEst=(g,a)=>(estampados[estKey(a.codigo)]||{}).foto||(g.fotosEst||{})[a.codigo]||a.foto||null;
+const ofsDe=g=>(g.linhas||[]).map(l=>String(l.ordemFabrico||'').trim().split(/\s+/)[0]).filter(Boolean);
+function procDe(g){const s=new Set(ofsDe(g)),out=[],seen=new Set();for(const x of guias){if(x!==g&&!ofsDe(x).some(o=>s.has(o)))continue;for(const f of x.processo||[])if(f&&f.id&&!seen.has(f.id)){seen.add(f.id);out.push(f)}}return out}
+function pecasOF(g){const arts=artigosDe(g);let ent=0;for(const a of arts)if(a.quantidade>0&&(!ent||a.quantidade<ent))ent=a.quantidade;if(!ent)return{a:0,f:0};
+  const f=Math.min(...arts.map((a,i)=>{const r=registos.filter(x=>x.guiaId===g.id&&x.artigo===i).reduce((s,x)=>s+somaReg(x),0);const k=a.quantidade/ent||1;return Math.floor(r/k)}));return{a:ent,f:Math.min(f,ent)}}
 const MAQ={M1:'Máquina 1',M2:'Máquina 2',M3:'Máquina 3',M4:'Máquina 4',M5:'Máquina 5',MA:'Mesa de amostras'};
 const maqDe=g=>g.maquina||(TD(g)==='OA'?'MA':(ls_get('lg_maq')||''));
 const CLIS={ANGLOTEX:'Anglotex',GABRITEX:'Gabritex',GBTX:'GBTX',MARGEM:'Margem Exigente'};
@@ -515,34 +623,66 @@ $('gra').addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.d
     for(const g of gs)await db.doc('guias/'+g.id).update({grPedida:stamp(),atualizadaEm:stamp()});
     $('mProd').className='msg';$('mProd').textContent=`Guia de Remessa A pedida para ${gs.length} OA. O Claude tira-a no Atom Gest e lança as saídas no Balanço.`}
   catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}});
-function renderProd(){renderGRA();
+const pdfPv={};
+async function pdfThumb(id){if(pdfPv[id])return pdfPv[id];return pdfPv[id]=(async()=>{const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';if(!window.pdfjsLib){await loadScript(B+'pdf.min.js');await loadScript(B+'pdf.worker.min.js')}
+  const buf=await (await fetch('/_blob/'+id)).arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise,pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,400/v0.width)});
+  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;let mod='';try{const tc=await pg.getTextContent(),it=tc.items.map(z=>String(z.str||'').trim()).filter(Boolean);for(let i=0;i<it.length-1;i++)if(/^[A-Z]{2,4}\d{5,}$/.test(it[i])&&it[i+1].length>3&&!/^\d+([.,]\d+)?$/.test(it[i+1])){mod=it[i+1];break}}catch(e){}
+  return {u:c.toDataURL('image/jpeg',.82),mod}})().catch(()=>{delete pdfPv[id];return {u:'',mod:''}})}
+const modPend=new Set();
+let prodVista='';
+function prontaOF(g){const ck=g.checklist||{},f=[];if(!ck.amostra)f.push('amostra / strike off');if(!(procDe(g).length||ck.processo))f.push('processo');return f}
+function renderPV(ops,pv,on){const el=$('pvista');if(!el)return;if(!on){el.innerHTML='';return}
+  const np=ops.filter(g=>!prontaOF(g).length).length,nf=ops.length-np;
+  el.innerHTML=`<div class="filters" style="margin:10px 0 4px">${[['','Todas',ops.length],['prontas','✓ Prontas para produção',np],['faltam','! Falta amostra ou processo',nf],['plan','🗓 Planeamento por máquina',np]].map(([k,t,n])=>`<button data-pv="${k}" aria-pressed="${pv===k}">${t} (${n})</button>`).join('')}</div>`+(pv==='plan'?'<p class="sub">Só as OF prontas (com amostra/strike off e processo). Escolhe a máquina de cada uma: muda logo no cartão da OF.</p>':pv==='faltam'?'<p class="sub">Estas OF ainda não estão prontas: falta a amostra/strike off ou o processo. Marca a amostra na checklist do cartão ou carrega o processo.</p>':'')}
+const plSort=(a,b)=>(a.ordemMaq??9999)-(b.ordemMaq??9999)||(+a.op||0)-(+b.op||0);
+function planCol(k){return guias.filter(g=>TD(g)==='OP'&&(g.estado==='lancada'||g.estado==='producao')&&(g.maquina||'')===k).sort(plSort)}
+async function planGrava(L){for(let i=0;i<L.length;i++)if(L[i].ordemMaq!==i)await db.doc('guias/'+L[i].id).update({ordemMaq:i,atualizadaEm:stamp()})}
+function planHtml(ops){const cols=['',...Object.keys(MAQ).filter(k=>k!=='MA')];
+  return `<div class="plan">${cols.map(k=>{const L=ops.filter(g=>(g.maquina||'')===k).sort(plSort),tot=L.reduce((s,g)=>s+pecasOF(g).a,0),out=ops.filter(g=>(g.maquina||'')!==k);
+    return `<div class="plcol"><h3><span class="maqb${k?' m-'+k:''}">${k?MAQ[k]:'Por decidir'}</span> <small>${L.length} OF · ${fmtN(tot)} pç</small></h3>${L.map((g,i)=>{const md=[modeloDe(g),corDe(g)].filter(Boolean).join(' ');return `<div class="pl${k&&i===0?' plnow':''}" data-plg="${esc(g.id)}">${k?`<div class="plpos"><span>${i===0?'▶ Na máquina':i===1?'A seguir':(i+1)+'.º'}</span><span>${i>0?`<button class="btn sm" data-plmv="-1" title="Subir">↑</button>`:''}${i<L.length-1?`<button class="btn sm" data-plmv="1" title="Descer">↓</button>`:''}</span></div>`:''}<div><b>${esc(OFde(g))}</b> <span class="sub">OP ${esc(g.op)} · ${esc(cliKey(g.cliente))}</span></div>${md?`<div class="plm">${esc(md)}</div>`:''}<div class="sub">${fmtN(pecasOF(g).a)} peças${g.dataEntrega?' · entrega '+esc(dPT(g.dataEntrega)):''}</div><select data-plmaq="1"><option value="">Por decidir</option>${Object.entries(MAQ).filter(([m])=>m!=='MA').map(([m,v])=>`<option value="${m}"${(g.maquina||'')===m?' selected':''}>${v}</option>`).join('')}</select></div>`}).join('')||'<p class="sub">—</p>'}${k&&out.length?`<select class="pladd" data-pladd="${k}"><option value="">＋ Pôr a seguir nesta máquina…</option>${out.map(g=>`<option value="${esc(g.id)}">${esc(OFde(g))} · ${esc([modeloDe(g),corDe(g)].filter(Boolean).join(' ')||cliKey(g.cliente))} · ${fmtN(pecasOF(g).a)} pç${g.maquina?' ('+esc(g.maquina)+')':''}</option>`).join('')}</select>`:''}</div>`}).join('')}</div>`}
+function procMailHtml(g){const pe=g.procEmail||{},ang=cliKey(g.cliente)==='Anglotex',E={a_procurar:'A procurar o processo no email',nao_encontrado:'Não há processo no email',a_pedir:'A enviar o pedido do processo',pedido:'Processo pedido por email',encontrado:'✓ Processo anexado'};
+  const st=pe.estado?`<p class="sub" style="margin:6px 0 0${pe.estado==='encontrado'?';color:var(--ok)':''}"><b${pe.estado==='encontrado'?' style="color:var(--ok);font-size:16px"':''}>${E[pe.estado]||esc(pe.estado)}</b>${pe.quando?' ('+esc(pe.quando)+')':''}${pe.nota?' · '+esc(pe.nota):''}</p>`:'';
+  const bts=`<button class="btn sm" data-procmail="1">🔎 Procurar processo no email</button>`+(pe.estado==='nao_encontrado'||pe.estado==='pedido'?`<button class="btn sm pri" data-procpedir="1">✉ ${pe.estado==='pedido'?'Pedir outra vez':'Pedir processo por email'}${ang?' à Anglotex':''}</button>`:'');
+  return st+`<div class="actions" style="margin-top:6px">${bts}</div>`}
+const POSW=/\b(frentes?|costas?|mangas?|ombros?|etiqueta|topo|fundo|direit[ao]|esquerd[ao]|cima|baixo|lateral|caixa|estampado|estampa|estampar)\b/gi;
+function corDe(g){const a=artigosDe(g)[0];if(!a)return '';const cs=[...new Set(a.grid.map(c=>String(c.cor||'').trim()).filter(c=>c&&c!=='—'&&!/^(amostra|total|0|colour)$/i.test(c)))];return cs.join(' / ')}
+function modeloDe(g){if(g.modeloHugo)return g.modeloHugo;const ds=artigosDe(g).map(a=>String(a.descricao||'').replace(/\b\d+([.,]\d+)?\s*(x\s*\d+([.,]\d+)?)?\s*(cm|c)?\b/gi,' ').replace(POSW,' ').replace(/\b(\d+x|x|cores?)\b|\bc\//gi,' ').replace(/[-–;\/]+/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(Boolean)).filter(d=>d.length);if(!ds.length)return '';let p=ds[0];for(const d of ds.slice(1)){let k=0;while(k<p.length&&k<d.length&&p[k].toLowerCase()===d[k].toLowerCase())k++;p=p.slice(0,k)}const s=(p.length?p:ds[0]).join(' ');return s.length>2?s:''}
+function pdfPrevs(){document.querySelectorAll('#ops [data-pdfprev]').forEach(async a=>{const op=a.closest('.op'),gid=op&&op.dataset.g;const r=await pdfThumb(a.dataset.pdfprev),u=r.u;if(u&&a.isConnected&&!a.querySelector('img.pv'))a.innerHTML=`<img class="pv" src="${u}" alt="Processo (PDF)">`;})}
+function renderProd(){renderProd0();setTimeout(pdfPrevs,0)}
+function renderProd0(){renderGRA();
   const q=($('iProcOp').value||'').trim().toLowerCase();
   const G=modo==='gestao';
   const tf=$('tipoF').value;const todas=guias.filter(g=>g.estado==='lancada'||g.estado==='producao').filter(g=>!tf||TD(g)===tf);
-  const tot=g=>{const a=artigosDe(g).reduce((s,x)=>s+x.quantidade,0),f=registos.filter(r=>r.guiaId===g.id).reduce((s,r)=>s+somaReg(r),0);return{a,f}};
+  const tot=pecasOF;
   const cls={};for(const g of todas){const k=cliKey(g.cliente);(cls[k]=cls[k]||{n:0,p:0,f:0}).n++;const t=tot(g);cls[k].p+=t.a;cls[k].f+=t.f}
   const ks=Object.keys(cls).sort((a,b)=>cls[b].n-cls[a].n);
   if(prodCli&&!cls[prodCli])prodCli='';
   $('cliF').innerHTML=`<option value="">Todos os clientes (${todas.length} OF)</option>`+ks.map(k=>`<option value="${esc(k)}"${prodCli===k?' selected':''}>${esc(k)}: ${cls[k].n} OF${G?`, ${cls[k].p.toLocaleString('pt-PT')} peças${cls[k].f?` (${cls[k].f.toLocaleString('pt-PT')} registadas)`:''}`:''}</option>`).join('');
-  const ops=todas.filter(g=>!prodCli||cliKey(g.cliente)===prodCli).filter(g=>!q||[TD(g)+' '+g.op,TD(g)+g.op,TD(g)+' nº '+g.op,g.cliente,g.numeroGuia,...(g.linhas||[]).flatMap(l=>[l.codigo,l.ordemFabrico,l.descricao])].join(' ').toLowerCase().includes(q)).sort((a,b)=>cliKey(a.cliente).localeCompare(cliKey(b.cliente))||(+b.op||0)-(+a.op||0));
+  const ops0=todas.filter(g=>!prodCli||cliKey(g.cliente)===prodCli).filter(g=>!q||[TD(g)+' '+g.op,TD(g)+g.op,TD(g)+' nº '+g.op,g.cliente,g.numeroGuia,...(g.linhas||[]).flatMap(l=>[l.codigo,l.ordemFabrico,l.descricao])].join(' ').toLowerCase().includes(q)).sort((a,b)=>cliKey(a.cliente).localeCompare(cliKey(b.cliente))||String(a.dataGuia||a.criadaEm||'9999').slice(0,10).localeCompare(String(b.dataGuia||b.criadaEm||'9999').slice(0,10))||(+a.op||0)-(+b.op||0));
+  const pv=G&&tf==='OP'?prodVista:'';renderPV(ops0,pv,G&&tf==='OP');
+  const ops=pv==='prontas'||pv==='plan'?ops0.filter(g=>!prontaOF(g).length):pv==='faltam'?ops0.filter(g=>prontaOF(g).length):ops0;
+  if(pv==='plan'){$('pEmpty').classList.toggle('hide',!!ops.length);$('pEmpty').textContent='Nenhuma OF pronta para produção.';$('ops').innerHTML=planHtml(ops);return}
+  $('pEmpty').textContent=pv==='prontas'?'Nenhuma OF pronta para produção.':pv==='faltam'?'Todas as OF têm amostra e processo.':'Nenhuma OP lançada.';
   const so=ops.length===1;let ultimo='';
   $('pEmpty').classList.toggle('hide',!!ops.length);
   try{const ns=JSON.parse(ls_get('lg_opers')||'[]');$('dlOper').innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join('')}catch(e){}
   $('ops').innerHTML=ops.map(g=>{const ck=cliKey(g.cliente),cab=!prodCli&&ck!==ultimo?`<h2 class="clih">${esc(ck)} <span class="sub">${cls[ck].n} OF${G?` · ${cls[ck].p.toLocaleString('pt-PT')} peças`:''}</span></h2>`:'';ultimo=ck;const arts=artigosDe(g),regs=registos.filter(r=>r.guiaId===g.id);
     const rasc=regs.filter(r=>!r.validado).length;
-    const exp=so||prodExp.has(g.id),totG=arts.reduce((s,a)=>s+a.quantidade,0),totF=regs.reduce((s,r)=>s+somaReg(r),0);
+    const exp=so||prodExp.has(g.id),{a:totG,f:totF}=pecasOF(g),proc=procDe(g);
     const ofs=[...new Set((g.linhas||[]).map(l=>l.ordemFabrico).filter(Boolean))].join(' / ');
-    return cab+`<div class="op" data-g="${esc(g.id)}"><div class="ophd" data-tog="1"><div class="ofn" data-tog="1"><small data-tog="1">OF</small>${esc(ofs||'—')}</div><span class="opn" data-tog="1"><small data-tog="1">${TD(g)}</small><span data-tog="1">${esc(g.op||'?')}</span></span>${g.maquina?`<span class="maqb" data-tog="1">${esc(MAQ[g.maquina]||g.maquina)}</span>`:''}${G?`<div class="pcs" data-tog="1"><b data-tog="1">${totG}</b> peças${totF?` · ${totF} registadas`:''}</div>`:''}</div>
+    return cab+`<div class="op" data-g="${esc(g.id)}"><div class="ophd" data-tog="1"><div class="ofn" data-tog="1"><small data-tog="1">OF</small>${esc(ofs||'—')}</div>${(()=>{const md=modeloDe(g),cr=corDe(g);return md||cr?`<div class="ofmod" data-tog="1">${esc([md,cr].filter(Boolean).join(' '))}</div>`:''})()}<span class="opn" data-tog="1"><small data-tog="1">${TD(g)}</small><span data-tog="1">${esc(g.op||'?')}</span></span>${g.maquina?`<span class="maqb m-${esc(g.maquina)}" data-tog="1">${esc(MAQ[g.maquina]||g.maquina)}</span>`:''}${G?`<div class="pcs" data-tog="1"><b data-tog="1">${totG}</b> peças${totF?` · ${totF} registadas`:''}</div>`:''}</div>
+    ${exp?'':`<div class="estrip">${arts.map(a=>{const f=fotoEst(g,a);return f?`<figure><img src="/_blob/${esc(f)}" alt="Desenho ${esc(a.codigo)}" data-zimg="1"><figcaption>${esc(a.codigo)}</figcaption></figure>`:`<figure class="nof" data-tog="1"><span data-tog="1">sem desenho</span><figcaption data-tog="1">${esc(a.codigo)}</figcaption></figure>`}).join('')}${proc.map(f=>/pdf/.test(f.tipo||'')?`<figure><a class="pdf" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener" data-pdfprev="${esc(f.id)}">📄 PDF</a><figcaption>Processo</figcaption></figure>`:`<figure><img src="/_blob/${esc(f.id)}" alt="Processo" data-zimg="1"><figcaption>Processo</figcaption></figure>`).join('')}</div>`}
+    ${(()=>{const ck=g.checklist||{},tp=proc.length>0;return `<div class="cklist"><span class="ckt">Dentro de portas:</span>${[['amostra','Amostra / strike off'],['oks','OKs de embarque'],['processo','Processo']].map(([k,t])=>{const on=k==='processo'?(tp||ck.processo):ck[k];return `<button type="button" class="ck${on?' on':''}" data-ck="${k}">${on?'✓':'!'} ${t}</button>`}).join('')}${tp?`<a class="ckver" href="/_blob/${esc(proc[0].id)}" target="_blank" rel="noopener">👁 Ver processo</a>`:''}</div>`})()}
     <p class="sub" data-tog="1" style="cursor:pointer"><b style="color:var(--ink);font-size:17px">${esc(cliKey(g.cliente))}</b> · ${arts.length} artigo(s)${G?` · ${totF} de ${totG} peças${rasc?` · <b style="color:var(--red)">${rasc} por validar</b>`:''}`:''}${g.numeroGuia?` · guia ${esc(g.numeroGuia)}`:''}${(g.linhas||[])[0]?.ref?` · modelo ${esc(g.linhas[0].ref)}`:''}${g.dataEntrega?` · entrega <b>${esc(g.dataEntrega.split('-').reverse().join('/'))}</b>`:''}${g.estado==='producao'?' · <b>produção registada no Atom Gest</b>':g.estadoProducao==='a_registar'?' · <b>validada, a registar no Atom Gest</b>':''} · <b>${exp?'▲ fechar':'▼ abrir'}</b></p>
-    ${!exp?'':G?`<div class="row" style="max-width:420px"><div><label>Máquina onde vai ser feita</label><select data-setmaq="1"><option value="">Por decidir</option>${Object.entries(MAQ).map(([k,v])=>`<option value="${k}"${(g.maquina||(TD(g)==='OA'?'MA':''))===k?' selected':''}>${v}</option>`).join('')}</select></div></div>`:g.maquina?'':'<p class="sub">Máquina ainda por decidir.</p>'}
+    ${!exp?'':G?`<div class="row" style="max-width:640px"><div><label>Nome do modelo</label><input data-setmod="1" value="${esc(g.modeloHugo||'')}" placeholder="${esc(modeloDe({...g,modeloHugo:''})||'ex. All Saints')}"></div><div><label>Máquina onde vai ser feita</label><select data-setmaq="1"><option value="">Por decidir</option>${Object.entries(MAQ).map(([k,v])=>`<option value="${k}"${(g.maquina||(TD(g)==='OA'?'MA':''))===k?' selected':''}>${v}</option>`).join('')}</select></div></div>`:g.maquina?'':'<p class="sub">Máquina ainda por decidir.</p>'}
     ${G&&exp&&g.estado!=='producao'&&g.estadoProducao!=='a_registar'&&totF<totG?`<div class="actions"><button class="btn blk" data-fillg="1">✓ Validar quantidades da guia (todos os ${arts.length} estampados)</button></div>`:''}
-    ${!exp?'':`<div class="proc"><b>Processo</b>${(g.processo||[]).length?'':' <span class="sub">sem ficheiros</span>'}<div class="procl">${(g.processo||[]).map(f=>/pdf/.test(f.tipo||'')?`<a class="pdf" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener" data-fid="${esc(f.id)}">📄 ${esc(f.nome||'PDF')}</a>`:`<img src="/_blob/${esc(f.id)}" alt="${esc(f.nome||'Processo')}" data-zimg="1">`).join('')}</div><label class="btn sm">＋ Carregar processo (foto ou PDF)<input type="file" accept="image/*,application/pdf" multiple class="hide" data-fproc="1"></label></div>`}
-    ${!exp?'':arts.map((a,i)=>{const rs=regs.filter(r=>r.artigo===i),feito=rs.reduce((s,r)=>s+somaReg(r),0),pct=a.quantidade?Math.min(100,Math.round(feito/a.quantidade*100)):0,dif=feito-a.quantidade;
+    ${!exp?'':`<div class="actions" style="margin:6px 0"><button class="btn sm" data-print="1">🖨 Imprimir folha da ${TD(g)}</button></div>`}${!exp?'':`<div class="proc"><b>Processo da OF</b>${proc.length?'':' <span class="sub">sem ficheiros</span>'}<div class="procl">${proc.map(f=>/pdf/.test(f.tipo||'')?`<a class="pdf" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener" data-fid="${esc(f.id)}" data-pdfprev="${esc(f.id)}" title="${esc(f.nome||'PDF')}">📄 ${esc(f.nome||'PDF')}</a>`:`<img src="/_blob/${esc(f.id)}" alt="${esc(f.nome||'Processo')}" data-zimg="1">`).join('')}</div><label class="btn sm">＋ Carregar processo (foto ou PDF)<input type="file" accept="image/*,application/pdf" multiple class="hide" data-fproc="1"></label>${procMailHtml(g)}</div>`}
+    ${!exp?'':`<div class="proc"><b>📷 Fotos de produção – controlo de qualidade</b>${(g.fotosQC||[]).length?'':' <span class="sub">sem fotos</span>'}<div class="procl">${(g.fotosQC||[]).map(f=>`<figure class="qcf"><img src="/_blob/${esc(f.id)}" alt="Controlo de qualidade" data-zimg="1"><figcaption>${esc(f.quando||'')}${f.operador?' · '+esc(f.operador):''}</figcaption></figure>`).join('')}</div><label class="btn sm">📷 Tirar ou carregar foto<input type="file" accept="image/*" capture="environment" multiple class="hide" data-fqc="1"></label></div>`}${!exp?'':arts.map((a,i)=>{const rs=regs.filter(r=>r.artigo===i),feito=rs.reduce((s,r)=>s+somaReg(r),0),pct=a.quantidade?Math.min(100,Math.round(feito/a.quantidade*100)):0,dif=feito-a.quantidade;
       const aberto=prodOpen===g.id+'|'+i;
       const feitoCT=(c,t)=>rs.reduce((s,r)=>s+(+(r.qtd?.[c]?.[t])||0),0);
-      const fe=(g.fotosEst||{})[a.codigo]||a.foto;
+      const fe=fotoEst(g,a);
       return `<div class="art" data-a="${i}"><div class="hd"><b>${esc(a.codigo)}</b><span class="sub">${esc(a.descricao)}</span></div>
-      <div class="estf">${fe?`<img class="estimg" src="/_blob/${esc(fe)}" alt="Estampado ${esc(a.codigo)}" data-zimg="1">`:'<span class="sub">Sem foto do estampado.</span>'}${G?`<label class="btn sm">${fe?'Trocar foto':'📷 Foto do estampado'}<input type="file" accept="image/*" class="hide" data-fest="${esc(a.codigo)}"></label>`:''}</div>
+      <div class="estf">${fe?`<img class="estimg" src="/_blob/${esc(fe)}" alt="Estampado ${esc(a.codigo)}" data-zimg="1">`:'<span class="sub">Sem desenho deste estampado.</span>'}<label class="btn sm">${fe?'Trocar desenho':'📷 Carregar desenho (foto ou PDF)'}<input type="file" accept="image/*,application/pdf" class="hide" data-fest="${esc(a.codigo)}"></label></div>
       ${G?`<div class="nums"><span>Guia<b>${a.quantidade}</b></span><span>Registado<b>${feito}</b></span><span>Falta<b>${Math.max(0,a.quantidade-feito)}</b></span>${dif>0?`<span class="diff">A mais<b>+${dif}</b></span>`:''}</div>
       <div class="bar${dif>0?' over':''}"><i style="width:${pct}%"></i></div>`:''}
       ${rs.map(r=>`<div class="reg"><span>${esc(r.data)} · ${esc(r.maquina||'s/ máquina')} · ${esc(r.operador||'')} · <b>${somaReg(r)}</b> peças${r.validado?' · ✓ validado':' · por validar'}</span>${r.validado?'':`<button class="btn sm" data-delr="${esc(r.id)}">Apagar</button>`}</div>`).join('')}
@@ -555,18 +695,39 @@ function renderProd(){renderGRA();
     </div>`}).join('');
 }
 $('iProcOp').addEventListener('input',()=>renderProd());
+$('ops').addEventListener('click',async e=>{const b=e.target.closest('[data-plmv]');if(!b||!db)return;const gid=b.closest('[data-plg]').dataset.plg,g=guias.find(x=>x.id===gid);if(!g)return;
+  const L=planCol(g.maquina||''),i=L.findIndex(x=>x.id===gid),j=i+(+b.dataset.plmv);if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];b.disabled=true;
+  try{await planGrava(L)}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui mudar a ordem.'}});
+$('pvista').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;prodVista=b.dataset.pv;renderProd()});
 $('ops').addEventListener('change',async e=>{const t=e.target;
-  if((t.dataset.fest||t.dataset.fproc)&&t.files&&t.files.length&&db&&assets){const gid=t.closest('.op').dataset.g,g=guias.find(x=>x.id===gid),m=$('mProd');m.className='msg';m.textContent='A carregar…';
-    try{if(t.dataset.fest){const a=await assets.upload(t.files[0]);await db.doc('guias/'+gid).update({fotosEst:{...(g.fotosEst||{}),[t.dataset.fest]:a.id},atualizadaEm:stamp()});m.textContent='Foto do estampado guardada.'}
+  if(t.dataset.pladd&&db){const gid=t.value,k=t.dataset.pladd;if(!gid)return;try{const n=planCol(k).filter(g=>g.id!==gid).length;await db.doc('guias/'+gid).update({maquina:k,ordemMaq:n,atualizadaEm:stamp()});$('mProd').className='msg';$('mProd').textContent=`OF posta na fila da ${MAQ[k]}.`}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui guardar.'}return}
+  if(t.dataset.plmaq&&db){const gid=t.closest('[data-plg]').dataset.plg;try{await db.doc('guias/'+gid).update({maquina:t.value,ordemMaq:planCol(t.value).filter(g=>g.id!==gid).length,atualizadaEm:stamp()});$('mProd').className='msg';$('mProd').textContent=t.value?`OF atribuída à ${MAQ[t.value]}.`:'Máquina por decidir.'}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui guardar a máquina.'}return}
+  if((t.dataset.fest||t.dataset.fproc||t.dataset.fqc)&&t.files&&t.files.length&&db&&assets){const gid=t.closest('.op').dataset.g,g=guias.find(x=>x.id===gid),m=$('mProd');m.className='msg';m.textContent='A carregar…';
+    try{if(t.dataset.fest){let f=t.files[0];f=(f.type==='application/pdf'||/\.pdf$/i.test(f.name))?(await pdfPages(f))[0]:await shrink(f);const a=await assets.upload(f),cod=t.dataset.fest,k=estKey(cod);await db.doc('estampados/'+k).set({codigo:cod,foto:a.id,quando:stamp()});estampados[k]={codigo:cod,foto:a.id};renderProd();m.className='msg';m.textContent=`Desenho de ${cod} guardado: aparece em todas as OP e OA com este código.`}
+      else if(t.dataset.fqc){const novos=[];for(const f of t.files){const a=await assets.upload(await shrink(f));novos.push({id:a.id,nome:f.name||'foto',quando:stamp(),operador:$('iOper').value.trim()})}
+        await db.doc('guias/'+gid).update({fotosQC:[...(g.fotosQC||[]),...novos],atualizadaEm:stamp()});m.textContent=`Controlo de qualidade: ${novos.length} foto(s) guardada(s).`}
       else{const novos=[];for(const f of t.files){const a=await assets.upload(f);novos.push({id:a.id,nome:f.name||'ficheiro',tipo:f.type||'',quando:stamp()})}
         await db.doc('guias/'+gid).update({processo:[...(g.processo||[]),...novos],atualizadaEm:stamp()});m.textContent=`Processo: ${novos.length} ficheiro(s) carregado(s).`}}
     catch(x){m.className='msg err';m.textContent='Não consegui carregar o ficheiro.'}return}
+  if(t.dataset.setmod&&db){const gid=t.closest('.op').dataset.g;try{await db.doc('guias/'+gid).update({modeloHugo:t.value.trim(),atualizadaEm:stamp()});$('mProd').className='msg';$('mProd').textContent=t.value.trim()?'Nome do modelo guardado.':'Nome do modelo apagado: volta a usar a descrição dos códigos.'}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui guardar o nome.'}return}
   if(!t.dataset.setmaq||!db)return;const gid=t.closest('.op').dataset.g;try{await db.doc('guias/'+gid).update({maquina:t.value,atualizadaEm:stamp()});$('mProd').className='msg';$('mProd').textContent=t.value?`OP atribuída à ${MAQ[t.value]}.`:'Máquina por decidir.'}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui guardar a máquina.'}});
 document.querySelectorAll('.tipob [data-tipo]').forEach(b=>b.onclick=()=>setTipo(b.dataset.tipo));
 $('cliF').onchange=e=>{prodCli=e.target.value;renderProd()};$('tipoF').onchange=()=>renderProd();
 function ls_get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ls_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-$('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op');if(t.dataset&&t.dataset.zimg){if(t.src)zoom(t.src);return}if(!opEl||!db)return;const gid=opEl.dataset.g,g=guias.find(x=>x.id===gid);const artEl=t.closest('.art'),ai=artEl?+artEl.dataset.a:-1;const m=$('mProd');
+$('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op');const pa=t.closest&&t.closest('a.pdf');if(pa){e.preventDefault();zoomPdf(pa.getAttribute('href'));return}if(t.dataset&&t.dataset.zimg){if(t.src)zoom(t.src);return}if(!opEl||!db)return;const gid=opEl.dataset.g,g=guias.find(x=>x.id===gid);
+  if(t.dataset&&t.dataset.print){imprimirOP(g,t);return}
+  const ckb=t.closest('[data-ck]');if(ckb){const k=ckb.dataset.ck,pr=procDe(g);if(k==='processo'&&pr.length){window.open('/_blob/'+pr[0].id,'_blank','noopener');return}
+    const val=!((g.checklist||{})[k]),os=new Set(ofsDe(g)),alvo=guias.filter(x=>x===g||ofsDe(x).some(o=>os.has(o)));
+    try{for(const x of alvo)await db.doc('guias/'+x.id).update({checklist:{...(x.checklist||{}),[k]:val},atualizadaEm:stamp()})}catch(x){$('mProd').className='msg err';$('mProd').textContent='Não consegui guardar a checklist.'}return}const artEl=t.closest('.art'),ai=artEl?+artEl.dataset.a:-1;const m=$('mProd');
+  if(t.dataset.procmail||t.dataset.procpedir){const ped=!!t.dataset.procpedir,ang=cliKey(g.cliente)==='Anglotex',of=OFde(g);
+    if(!t.dataset.sure){t.dataset.sure='1';t.textContent=ped?(ang?`Carrega outra vez: envia email à Anglotex a pedir o processo da OF ${of}`:`Carrega outra vez para pedir o processo da OF ${of}`):'Carrega outra vez para procurar no email';return}
+    t.disabled=true;
+    try{await enviarClaude(opEl,ped?(ang?`PEDIR PROCESSO POR EMAIL à Anglotex (pedido do Hugo pelo botão): enviar de joaoinovastamp@gmail.com para logistica@, catiaferreira@, joanacarvalho@ e gabrielamarques@anglotex.pt, assunto "Processos", texto "Bom dia,\n\npodem pf enviar os processos das seguintes ofs?\n\n${of}\n\nObrigado". OF ${of}, OP ${g.op}, id ${g.id}. Depois pôr guia.procEmail.estado=pedido.`:`PEDIR PROCESSO ao cliente ${g.cliente}: OF ${of}, OP ${g.op}, id ${g.id}. Perguntar ao Hugo para que email enviar.`):`PROCURAR PROCESSO NO EMAIL: OF ${of}, OP ${g.op}, cliente ${g.cliente}, id ${g.id}. Se houver email com o processo desta OF, carregar o PDF para a app (guia.processo); se não houver, pôr guia.procEmail.estado=nao_encontrado.`);
+      await db.doc('guias/'+gid).update({procEmail:{estado:ped?'a_pedir':'a_procurar',quando:stamp()},atualizadaEm:stamp()});
+      m.className='msg';m.textContent=ped?'Pedido enviado: o Claude envia o email a pedir o processo.':'O Claude vai procurar o processo no email. Se não encontrar, aparece aqui o botão para o pedir.'}
+    catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent='Não consegui enviar o pedido. Diz ao Claude na conversa.'}
+    return}
   if(t.dataset.tog){prodExp.has(gid)?prodExp.delete(gid):prodExp.add(gid);renderProd();return}
   if(t.dataset.openr){prodOpen=gid+'|'+ai;renderProd();return}
   if(t.dataset.closer){prodOpen=null;renderProd();return}
@@ -624,6 +785,29 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
   }
 });
 
+async function blob64(id){try{const b=await (await fetch('/_blob/'+id)).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)})}catch(e){return ''}}
+async function imprimirOP(g,btn){const m=$('mProd');const dl=await claude.use('downloads').catch(()=>null);
+  if(!dl){m.className='msg err';m.textContent='Esta vista não deixa guardar ficheiros. Abre a app no claude.ai.';return}
+  btn.disabled=true;m.className='msg';m.textContent='A preparar a folha…';
+  try{const arts=artigosDe(g),regs=registos.filter(r=>r.guiaId===g.id),proc=procDe(g),ck=g.checklist||{};
+    const imgs=await Promise.all(arts.map(a=>{const f=fotoEst(g,a);return f?blob64(f):''}));
+    const logo=(document.querySelector('.logo')||{}).src||'',ent=g.dataEntrega?g.dataEntrega.split('-').reverse().join('/'):'—',maq=g.maquina?(MAQ[g.maquina]||g.maquina):'por decidir';
+    const POSN=d=>/costa/i.test(d)?'COSTAS':/frente/i.test(d)?'FRENTE':/manga|ombro/i.test(d)?'MANGA':'POSIÇÃO';
+    const ckl=[['Amostra / strike off',ck.amostra],['OKs de embarque',ck.oks],['Processo',proc.length||ck.processo]].map(([t,v])=>`<span class="ck ${v?'ok':'no'}">${v?'✓':'!'} ${esc(t)}</span>`).join('');
+    const pags=arts.map((a,i)=>{const p=POSN(a.descricao);return `<section class="pg"><header>${logo?`<img src="${logo}">`:''}<div class="hl"><div class="k">Ordem de fabrico</div><div class="n">${esc(OFde(g))}</div><div class="o">${TD(g)} ${esc(g.op||'?')}</div></div><div class="hr"><div class="k">Cliente</div><div class="c">${esc(cliKey(g.cliente))}</div><div class="e">Entrega: ${ent}</div></div></header><div class="bar"></div>
+      <div class="bd"><div class="top"><span class="pos p-${p==='POSIÇÃO'?'X':p}">${p}</span><div><b>${esc(a.codigo)}</b> · ${esc(a.descricao)}<br><small>${esc((g.linhas||[])[0]&&g.linhas[0].ref?g.linhas[0].ref+' · ':'')}${a.quantidade} peças</small></div></div>
+      <div class="f"><label>Máquina:</label><span class="bx">${esc(maq)}</span><label>Data:</label><span class="bx"></span></div><div class="f"><label>Operadores:</label><span class="bx w"></span></div>
+      <div class="cks">${ckl}</div>
+      <div class="k2">Desenho a estampar</div><div class="img">${imgs[i]?`<img src="${imgs[i]}">`:'<span>sem desenho</span>'}</div>
+      <div class="k2">Tamanhos — preencher o que foi estampado</div>${a.grid.map(c=>`<table><tr><th>${esc(c.cor)}</th>${c.sz.map(x=>`<th>${esc(x[0])}</th>`).join('')}<th>TOTAL</th></tr><tr><td>Pedido</td>${c.sz.map(x=>`<td>${x[1]}</td>`).join('')}<td>${c.sz.reduce((s,x)=>s+x[1],0)}</td></tr><tr><td>Estampado</td>${c.sz.map(()=>'<td></td>').join('')}<td></td></tr><tr><td>Com defeito</td>${c.sz.map(()=>'<td></td>').join('')}<td></td></tr></table>`).join('')}
+      <div class="k2">Observações</div><div class="obs"></div></div>
+      <footer><span>INOVASTAMP · ordem de produção interna</span><span>OF ${esc(OFde(g))} · ${esc(a.codigo)} · ${i+1}/${arts.length}</span></footer></section>`});
+    const folhas=[];for(let i=0;i<pags.length;i+=2)folhas.push(`<div class="sh">${pags[i]}${pags[i+1]||'<section class="pg vazio"></section>'}</div>`);
+    const html=`<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><title>${TD(g)} ${esc(g.op)} – OF ${esc(OFde(g))}</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font:11px/1.35 Arial,Helvetica,sans-serif;color:#1c2330;background:#fff}.sh{display:flex;width:297mm;height:209mm;page-break-after:always;overflow:hidden}.pg{width:148.5mm;height:209mm;position:relative;display:flex;flex-direction:column;border-right:1px dashed #cfd6e3}.pg:last-child{border-right:0}header{background:linear-gradient(90deg,#101b31,#1F3864);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}header img{height:42px;background:#fff;border-radius:8px;padding:3px}.hl{flex:1}.k{font-size:8px;letter-spacing:.2em;font-weight:700;color:#aeb8cc;text-transform:uppercase}.n{font-size:24px;font-weight:800;line-height:1.05}.o{color:#f0a8d8;font-weight:700;font-size:11px}.hr{text-align:right}.c{font-size:13px;font-weight:800}.e{font-weight:700}.bar{height:4px;background:linear-gradient(90deg,#a63193,#6651a9,#3081c9)}.bd{padding:10px 14px;flex:1}.top{display:flex;gap:10px;align-items:center}.top b{font-size:13px;color:#1F3864}.top small{color:#6b7385;font-weight:700}.pos{border-radius:20px;padding:5px 14px;color:#fff;font-weight:800;font-size:14px}.p-FRENTE{background:#1F3864}.p-COSTAS{background:#A8216E}.p-MANGA{background:#6651a9}.p-X{background:#3081c9}.f{display:flex;align-items:center;gap:6px;margin-top:7px}.f label{font-weight:800;font-size:12px}.bx{flex:1;border:1.5px solid #9aa6bd;border-radius:7px;height:24px;padding:4px 8px;font-weight:700}.bx.w{flex:1}.cks{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}.ck{border-radius:12px;padding:2px 9px;font-weight:700;font-size:10px}.ck.ok{background:#e2f5ea;color:#1E8E5A}.ck.no{background:#fff0dd;color:#b4651a}.k2{font-size:8px;letter-spacing:.2em;font-weight:700;color:#6b7385;text-transform:uppercase;margin:9px 0 4px}.img{height:62mm;border:1px solid #e3e7ef;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.img img{max-width:100%;max-height:100%;object-fit:contain}.img span{color:#999}table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #e3e7ef;border-radius:7px;overflow:hidden;margin-bottom:5px}th{background:#12203b;color:#fff;font-size:9px;padding:5px 3px}td{border-top:1px solid #e3e7ef;text-align:center;padding:5px 3px;height:19px;font-weight:700}td:first-child,th:first-child{text-align:left;padding-left:7px}.obs{height:12mm;border:1px solid #e3e7ef;border-radius:7px}footer{display:flex;justify-content:space-between;padding:5px 14px 8px;color:#6b7385;font-size:8.5px}.vazio{background:#fff}</style></head><body>${folhas.join('')}<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`;
+    await dl.save({filename:`${TD(g)} ${g.op||''} - OF ${OFde(g)}.html`.replace(/[\\/:*?"<>|]/g,'-'),data:html});
+    m.textContent='Folha guardada. Ao abrir o ficheiro, abre logo a janela de impressão (A4).'}
+  catch(x){m.className='msg err';m.textContent=x&&x.code==='declined'?'Impressão cancelada.':'Não consegui preparar a folha.'}
+  btn.disabled=false}
 const fmtN=n=>(+n||0).toLocaleString('pt-PT');
 const dPT=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
 const OFde=g=>[...new Set((g.linhas||[]).map(l=>l.ordemFabrico).filter(Boolean))].join(' / ')||'—';
@@ -638,6 +822,222 @@ function balOP(g){
   const saiCT=(c,t)=>rem.reduce((s,r)=>s+(+(r.qtd?.[c]?.[t])||0),0);
   return{arts,base,grid:base.grid,ent,prod:Math.min(prod,ent),sai,casa:ent-sai,rem,saiCT};
 }
+// ---------- Balanço anual (dados do Atom Gest por ano) ----------
+let anoPod='q';
+function podHtml(R,all,ks,cli){const MS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const fatMes=d=>{const v=Array(12).fill(0);for(const f of Object.values((d&&d.faturas)||{}))if(f&&f[0]&&(!cli||f[1]===cli))v[+String(f[0]).slice(5,7)-1]+=+f[2]||0;return v};
+  const cards=R.slice().reverse().map(y=>{const d=all[ks.indexOf(y.a)],v=anoPod==='q'?y.r.porMes:fatMes(d),fm=anoPod==='q'?n=>fmtN(n)+' pç':eur;
+    const t=v.map((n,i)=>[i,n]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    if(!t.length)return `<div class="podc"><h4>${esc(y.a)}</h4><p class="sub">Sem dados.</p></div>`;
+    const pl=(k)=>{const x=t[k-1];return x?`<div class="p${k}"><div class="mm">${MS[x[0]]}</div><div class="vv">${fm(x[1])}</div><div class="bl">${k}</div></div>`:'<div></div>'};
+    return `<div class="podc"><h4>${esc(y.a)}</h4><div class="pod">${pl(2)}${pl(1)}${pl(3)}</div></div>`}).join('');
+  return `<h2 style="font-size:19px">Pódio dos meses</h2><div class="filters"><button data-pod="q" aria-pressed="${anoPod==='q'}">Peças estampadas</button><button data-pod="f" aria-pressed="${anoPod==='f'}">Faturação</button></div><p class="sub" style="margin:2px 0">${anoPod==='q'?'Peças entregues pela data da OP.':'Valor faturado (sem IVA) pela data da fatura.'}</p><div class="podw">${cards}</div>`}
+let anos={},anoDados={},anoTab='est',anoOpen=null,anoThumbs={},anoMax=10;
+const ANO_COR=['#2E5597','#A8216E','#1E8E5A','#D9822B','#7B4FB8','#0E8C9B'];
+const anoCor=a=>ANO_COR[Object.keys(anos).sort().indexOf(String(a))%ANO_COR.length];
+const eur=n=>(+n||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+async function anoCarregar(a){
+  if(anoDados[a])return anoDados[a];const m=anos[a];if(!m||!m.url)return null;
+  try{const r=await fetch(m.url);const d=await r.json();anoDados[a]=d;
+    if(m.thumbs&&!anoThumbs[m.thumbs]){fetch(m.thumbs).then(r=>r.json()).then(t=>{anoThumbs[m.thumbs]=t;if(!$('vBal').classList.contains('hide'))renderAno()}).catch(()=>{})}
+    return d}catch(e){return null}}
+function anoThumb(c){for(const k in anoThumbs){const t=anoThumbs[k][c];if(t)return t}const e=estampados[estKey(c)];return e&&e.foto?'/_blob/'+e.foto:null}
+const anoCorta=a=>a.slice(0,anoMax).join('');
+const ofB=o=>{const t=String(o[1]||'').trim().split(/\s+/),b=(t[0]||'').replace(/\/\d+$/,''),m=t.slice(1).map(x=>x.replace(/\/\d+$/,'')).find(x=>/^[A-Z]{1,2}\d{1,3}$/i.test(x));return m?b+' '+m.toUpperCase():b};
+const ofK=o=>(o[7]||'')+'|'+ofB(o);
+const pecOF=(ls,i)=>{const m=new Map();for(const o of ls)m.set(o[3],(m.get(o[3])||0)+(+o[i]||0));return Math.max(0,...m.values())};
+function anoCalc(d,cli){
+  const ops=d.ops.filter(o=>!cli||o[7]===cli);
+  const fatVal=o=>o[8].reduce((s,f)=>s+f[2],0);
+  const r={ops,nOP:new Set(ops.map(o=>o[0])).size,nOF:new Set(ops.map(ofK)).size,ped:0,ent:0,curso:0,val:0,est:new Map(),opsSemFat:new Map(),porMes:Array(12).fill(0)};
+  const opFat=new Map();
+  for(const o of ops){r.ped+=o[4];r.ent+=o[5];if(o[6]==='p')r.curso+=Math.max(0,o[4]-o[5]);r.val+=fatVal(o);r.porMes[+o[2].slice(5,7)-1]+=o[5];
+    let e=r.est.get(o[3]);if(!e){e={c:o[3],ped:0,ent:0,val:0,ofs:new Set(),ops:[]};r.est.set(o[3],e)}e.ped+=o[4];e.ent+=o[5];e.val+=fatVal(o);e.ofs.add(ofK(o));e.ops.push(o);
+    if(o[6]==='c'){const f=opFat.get(o[0])||{n:0,ent:0,o};f.n+=o[8].length;f.ent+=o[5];opFat.set(o[0],f)}}
+  for(const [k,f] of opFat)if(!f.n)r.opsSemFat.set(k,f);
+  const cri=(d.criados||[]).filter(c=>!cli||(d.est[c]||[])[1]===cli);r.criados=cri;r.criUsados=cri.filter(c=>r.est.has(c)).length;
+  return r}
+async function renderAno(){
+  const ks=Object.keys(anos).sort().reverse();
+  if(!ks.length){$('anoInfo').textContent='Ainda não há dados anuais. Pede ao Claude para os trazer do Atom Gest.';return}
+  let a=$('anoSel').value||ks[0];if(!anos[a])a=ks[0];
+  $('anoSel').innerHTML=ks.map(k=>`<option${k===a?' selected':''}>${esc(k)}</option>`).join('');
+  const d=await anoCarregar(a);if(!d){$('anoInfo').textContent='Não consegui ler os dados de '+a+'.';return}
+  const all=await Promise.all(ks.map(anoCarregar));
+  const cli=$('anoCli').value,q=($('anoQ').value||'').trim().toLowerCase();
+  const clis=[...new Set(d.ops.map(o=>o[7]).filter(Boolean))].sort();
+  $('anoCli').innerHTML='<option value="">Todos os clientes</option>'+clis.map(k=>`<option${k===cli?' selected':''}>${esc(k)}</option>`).join('');
+  const r=anoCalc(d,cli),m=anos[a];
+  $('anoInfo').textContent=`Atualizado do Atom Gest a ${dPT(String(d.gerado).slice(0,10))} ${String(d.gerado).slice(11,16)}`+(m.nota?` · ${m.nota}`:'');
+  const lg=clientesLogo[estKey(cli)];
+  $('anoCliBar').innerHTML=cli?`<div class="anocb">${lg?`<img src="/_blob/${esc(lg)}" alt="Logótipo ${esc(cli)}">`:'<span class="ph">sem logótipo</span>'}<div><b>${esc(cli)}</b><div class="actions" style="margin:6px 0 0"><button class="btn" data-apdf="${esc(cli)}">📄 Análise de ${esc(a)} em PDF</button><label class="btn sm lite">${lg?'Trocar logótipo':'Carregar logótipo'}<input type="file" accept="image/*" data-alogo="${esc(cli)}" hidden></label></div></div></div>`:'<p class="sub" style="margin:4px 0 8px">Escolhe um cliente para exportar a análise dele em PDF, com o logótipo no cabeçalho.</p>';
+  $('anoK').innerHTML=`<div class="kpis"><div class="kpi big"><b>${fmtN(r.ent)}</b><span>peças estampadas e entregues</span></div><div class="kpi"><b>${fmtN(r.nOP)}</b><span>OPs (${fmtN(r.nOF)} OF)</span></div><div class="kpi"><b>${fmtN(r.ped)}</b><span>peças pedidas</span></div><div class="kpi"><b>${fmtN(r.curso)}</b><span>peças em curso</span></div><div class="kpi"><b>${fmtN(r.est.size)}</b><span>estampados usados</span></div><div class="kpi"><b>${fmtN(r.criados.length)}</b><span>desenhos criados (${fmtN(r.criUsados)} já estampados)</span></div><div class="kpi"><b>${eur(r.val)}</b><span>faturado nas OPs</span></div></div>`;
+  const sf=[...r.opsSemFat.values()],x=d.extra||{};
+  $('anoAl').innerHTML=(sf.length?`<div class="anoal no" data-al="sf">! <b>${sf.length}</b> OPs concluídas sem fatura encontrada (${fmtN(sf.reduce((s,f)=>s+f.ent,0))} peças). Toca para ver em "Por OF".</div>`:`<div class="anoal ok">✓ Todas as OPs concluídas têm fatura.</div>`)+
+    (!cli&&x.opsAnoAnterior&&x.opsAnoAnterior.length?`<div class="anoal no">! ${x.opsAnoAnterior.length} OPs de ${a-1} faturadas em ${a} (${eur(x.valOpsAnoAnterior)}): ${x.opsAnoAnterior.join(', ')}</div>`:'');
+  // gráficos
+  const R=ks.slice().sort().map((k,i)=>({a:k,r:anoCalc(all[ks.indexOf(k)]||{ops:[],est:{},criados:[]},cli)}));
+  const met=[['Peças estampadas',z=>z.ent,fmtN],['OPs',z=>z.nOP,fmtN],['Desenhos criados',z=>z.criados.length,fmtN],['Estampados usados',z=>z.est.size,fmtN],['Faturado nas OPs',z=>z.val,eur]];
+  const bar=(lab,f,fm)=>{const v=R.map(y=>f(y.r)),mx=Math.max(1,...v),W=220,H=64,bw=Math.min(54,(W-20)/R.length-12);
+    return `<div class="gc"><h4>${lab}</h4><svg viewBox="0 0 ${W} ${H+34}" role="img" aria-label="${esc(lab)}">${R.map((y,i)=>{const h=Math.round(v[i]/mx*H),xx=10+i*((W-20)/R.length)+((W-20)/R.length-bw)/2;
+      return `<rect x="${xx}" y="${H-h+16}" width="${bw}" height="${h}" rx="4" fill="${anoCor(y.a)}"/><text x="${xx+bw/2}" y="${H-h+11}" text-anchor="middle" font-size="11" font-weight="700" fill="#14213D">${fm(v[i])}</text><text x="${xx+bw/2}" y="${H+31}" text-anchor="middle" font-size="12" fill="#4a5570">${y.a}</text>`}).join('')}</svg></div>`};
+  const W=640,H=170,mx=Math.max(1,...R.flatMap(y=>y.r.porMes)),mes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const lin=`<div class="gc gl"><h4>Peças estampadas por mês</h4><div class="anoleg">${R.map(y=>`<span><i style="background:${anoCor(y.a)}"></i>${y.a}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H+30}" role="img" aria-label="Peças por mês">
+    ${[0,.5,1].map(t=>`<line x1="40" x2="${W-6}" y1="${10+H-t*H}" y2="${10+H-t*H}" stroke="#e3e8f2"/><text x="36" y="${14+H-t*H}" text-anchor="end" font-size="10" fill="#6b7590">${fmtN(Math.round(mx*t))}</text>`).join('')}
+    ${mes.map((n,i)=>`<text x="${40+i*(W-46)/11}" y="${H+26}" text-anchor="middle" font-size="11" fill="#4a5570">${n}</text>`).join('')}
+    ${R.map(y=>`<polyline fill="none" stroke="${anoCor(y.a)}" stroke-width="2.5" points="${y.r.porMes.map((v,i)=>`${40+i*(W-46)/11},${10+H-v/mx*H}`).join(' ')}"/>${y.r.porMes.map((v,i)=>v?`<circle cx="${40+i*(W-46)/11}" cy="${10+H-v/mx*H}" r="3" fill="${anoCor(y.a)}"><title>${y.a} ${mes[i]}: ${fmtN(v)} peças</title></circle>`:'').join('')}`).join('')}</svg></div>`;
+  $('anoG').innerHTML=R.length<2&&false?'':`<div class="anog">${met.map(m=>bar(...m)).join('')}${lin}</div>`+(R.length<2?'<p class="sub">Só há um ano carregado: a comparação aparece quando houver mais anos.</p>':'')+podHtml(R,all,ks,cli);
+  // tabelas
+  for(const b of $('anoTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.at===anoTab);
+  const fts=o=>o[8].map(f=>`FT ${f[0]}${d.faturas[f[0]]?' <span class="mut">'+dPT(d.faturas[f[0]][0])+'</span>':''}`).join('<br>')||(o[6]==='p'?'<span class="tagp no">em curso</span>':'<span class="tagp no">sem fatura</span>');
+  const has=(...s)=>!q||s.join(' ').toLowerCase().includes(q);
+  let h='',csv=[];
+  if(anoTab==='est'){
+    const L=[...r.est.values()].filter(e=>has(e.c,(d.est[e.c]||[])[0],...e.ops.map(o=>o[1]+' '+o[0]+' '+o[8].map(f=>f[0]).join(' ')))).sort((x,y)=>y.ent-x.ent);
+    csv.push(['Estampado','Descrição','Cliente','Marca','OFs','Peças pedidas','Peças entregues','Faturado €']);
+    h=`<thead><tr><th>#</th><th></th><th class="l">Estampado</th><th>OFs</th><th>Peças</th><th>Faturado</th></tr></thead><tbody>`+anoCorta(L.map((e,i)=>{const m=d.est[e.c]||[],t=anoThumb(e.c),op=anoOpen==='e'+e.c;csv.push([e.c,m[0],m[1],m[2],e.ofs.size,e.ped,e.ent,Math.round(e.val*100)/100]);
+      return `<tr data-ak="e${esc(e.c)}"><td class="mut">${i+1}</td><td>${t?`<img class="th" src="${esc(t)}" alt="" data-zimg="1">`:'<span class="ph"></span>'}</td><td class="l"><span class="cod">${esc(e.c)}</span><br><span class="mut">${esc(m[0])}${m[2]?' · '+esc(m[2]):''}</span></td><td>${e.ofs.size}</td><td><b>${fmtN(e.ent)}</b>${e.ped!==e.ent?`<br><span class="mut">de ${fmtN(e.ped)}</span>`:''}</td><td>${eur(e.val)}</td></tr>`+
+      (op?`<tr class="det"><td colspan="6"><table class="bal" style="margin:0"><thead><tr><th class="l">OF</th><th class="l">OP</th><th class="l">Data</th><th>Peças</th><th class="l">Fatura</th><th class="l">Guia</th></tr></thead><tbody>${e.ops.slice().sort((x,y)=>y[2].localeCompare(x[2])).map(o=>`<tr><td class="l"><b>${esc(o[1])}</b></td><td class="l">${o[0]}</td><td class="l">${dPT(o[2])}</td><td>${fmtN(o[5])}${o[5]!==o[4]?' / '+fmtN(o[4]):''}</td><td class="l">${fts(o)}</td><td class="l">${o[8].map(f=>f[3]?'GR '+f[3]:'').filter(Boolean).join(', ')}</td></tr>`).join('')}</tbody></table></td></tr>`:'')}))+'</tbody>';
+  }else if(anoTab==='des'){
+    const L=r.criados.filter(c=>has(c,(d.est[c]||[])[0],(d.est[c]||[])[1],(d.est[c]||[])[2])).map(c=>({c,m:d.est[c]||[],e:r.est.get(c)})).sort((x,y)=>(y.e?y.e.ent:0)-(x.e?x.e.ent:0)||String(y.m[3]).localeCompare(String(x.m[3])));
+    csv.push(['Desenho','Descrição','Cliente','Marca','Criado em','OFs','Peças estampadas']);
+    h=`<thead><tr><th>#</th><th></th><th class="l">Desenho</th><th class="l">Criado</th><th>OFs</th><th>Peças</th></tr></thead><tbody>`+anoCorta(L.map((x,i)=>{const t=anoThumb(x.c);csv.push([x.c,x.m[0],x.m[1],x.m[2],x.m[3],x.e?x.e.ofs.size:0,x.e?x.e.ent:0]);
+      return `<tr${x.e?` data-ak="e${esc(x.c)}"`:''}><td class="mut">${i+1}</td><td>${t?`<img class="th" src="${esc(t)}" alt="" data-zimg="1">`:'<span class="ph"></span>'}</td><td class="l"><span class="cod">${esc(x.c)}</span><br><span class="mut">${esc(x.m[0])} · ${esc(x.m[1])}</span></td><td class="l">${dPT(x.m[3])}</td><td>${x.e?x.e.ofs.size:0}</td><td>${x.e?`<b>${fmtN(x.e.ent)}</b>`:'<span class="tagp no">ainda não estampado</span>'}</td></tr>`}))+'</tbody>';
+  }else if(anoTab==='of'){
+    const G=new Map();for(const o of r.ops){const k=ofK(o);let g=G.get(k);if(!g){g={of:ofB(o),op:o[0],ops:new Set(),d:o[2],cli:o[7],ls:[]};G.set(k,g)}g.ops.add(o[0]);if(o[2]>g.d)g.d=o[2];g.ls.push(o)}
+    const sfo=$('anoAl').dataset.sf==='1';
+    const L=[...G.values()].filter(g=>!sfo||[...g.ops].some(p=>r.opsSemFat.has(p))).filter(g=>has(g.of,g.op,g.cli,...g.ls.map(o=>o[3]+' '+o[8].map(f=>f[0]).join(' ')))).map(g=>(g.ent=pecOF(g.ls,5),g.ped=pecOF(g.ls,4),g)).sort((x,y)=>y.ent-x.ent||y.ped-x.ped||y.d.localeCompare(x.d)||y.op-x.op);
+    csv.push(['OF','OP','Data','Cliente','Estampados','Peças pedidas','Peças entregues','Estado','Faturas']);
+    h=(sfo?`<caption style="text-align:left;padding:6px 0"><span class="tagp no">A mostrar só OPs concluídas sem fatura</span> <button class="btn sm" data-sfx="1">Ver todas</button></caption>`:'')+`<thead><tr><th>#</th><th class="l">OF</th><th class="l">OP</th><th class="l">Data</th><th class="l">Estampados</th><th>Peças</th><th class="l">Fatura</th></tr></thead><tbody>`+anoCorta(L.map((g,i)=>{const ped=g.ped,ent=g.ent,fs=[...new Set(g.ls.flatMap(o=>o[8].map(f=>f[0])))],pend=g.ls.some(o=>o[6]==='p');
+      csv.push([g.of,[...g.ops].join(' '),g.d,g.cli,[...new Set(g.ls.map(o=>o[3]))].join(' '),ped,ent,pend?'em curso':'concluída',fs.join(' ')]);
+      return `<tr><td class="mut">${i+1}</td><td class="l"><b>${esc(g.of)}</b>${cli?'':`<br><span class="mut">${esc(g.cli)}</span>`}</td><td class="l">${[...g.ops].join(', ')}</td><td class="l">${dPT(g.d)}</td><td class="l">${[...new Set(g.ls.map(o=>o[3]))].map(c=>`<span class="cod">${esc(c)}</span>`).join(' ')}</td><td><b>${fmtN(ent)}</b>${ped!==ent?`<br><span class="mut">de ${fmtN(ped)}</span>`:''}</td><td class="l">${fs.length?fs.map(f=>'FT '+f).join(', '):(pend?'<span class="tagp no">em curso</span>':'<span class="tagp no">sem fatura</span>')}</td></tr>`}))+'</tbody>';
+  }else{
+    const C=new Map();for(const o of r.ops){let c=C.get(o[7]);if(!c){c={n:o[7]||'(sem cliente)',ops:new Set(),ent:0,val:0,est:new Set()};C.set(o[7],c)}c.ops.add(o[0]);c.ent+=o[5];c.val+=o[8].reduce((s,f)=>s+f[2],0);c.est.add(o[3])}
+    const L=[...C.values()].filter(c=>has(c.n)).sort((x,y)=>y.ent-x.ent);const tot=L.reduce((s,c)=>s+c.ent,0)||1;
+    csv.push(['Cliente','OPs','Estampados','Peças','% peças','Faturado €']);
+    h=`<thead><tr><th>#</th><th class="l">Cliente</th><th>OPs</th><th>Estampados</th><th>Peças</th><th>%</th><th>Faturado</th></tr></thead><tbody>`+L.map((c,i)=>{csv.push([c.n,c.ops.size,c.est.size,c.ent,Math.round(c.ent/tot*1000)/10,Math.round(c.val*100)/100]);
+      return `<tr><td class="mut">${i+1}</td><td class="l"><b>${esc(c.n)}</b>${c.n!=='(sem cliente)'?` <button class="btn sm lite" data-apdf="${esc(c.n)}" title="Análise em PDF">📄 PDF</button>`:''}</td><td>${c.ops.size}</td><td>${c.est.size}</td><td><b>${fmtN(c.ent)}</b></td><td>${(c.ent/tot*100).toLocaleString('pt-PT',{maximumFractionDigits:1})}%</td><td>${eur(c.val)}</td></tr>`}).join('')+'</tbody>';
+  }
+  $('anoT').innerHTML=h||'<tbody><tr><td class="sub">Nada para este filtro.</td></tr></tbody>';window.__anoCsv={a,csv};
+  const nl=csv.length-1;$('anoMais').innerHTML=anoTab==='cli'||nl<=10?'':`<span class="sub" style="align-self:center">A mostrar o top ${fmtN(Math.min(anoMax,nl))} de ${fmtN(nl)}</span>`+[10,20,50].filter(n=>n===10||nl>n/2&&n<=50).map(n=>`<button class="btn sm${anoMax===n?' blk':''}" data-mais="${n}">Top ${n}</button>`).join('');
+}
+for(const id of ['anoSel','anoCli'])$(id).addEventListener('change',()=>{anoOpen=null;anoMax=10;renderAno()});
+$('anoG').addEventListener('click',e=>{const b=e.target.closest('[data-pod]');if(b){anoPod=b.dataset.pod;renderAno()}});
+$('anoMais').addEventListener('click',e=>{const b=e.target.closest('[data-mais]');if(b){anoMax=+b.dataset.mais||10;renderAno()}});
+$('anoQ').addEventListener('input',()=>{anoMax=10;renderAno()});
+$('anoTabs').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(!b)return;anoTab=b.dataset.at;anoOpen=null;anoMax=10;$('anoAl').dataset.sf='';renderAno()});
+$('anoAl').addEventListener('click',e=>{if(e.target.closest('[data-al="sf"]')){$('anoAl').dataset.sf='1';anoTab='of';renderAno();$('anoT').scrollIntoView({behavior:'smooth'})}});
+$('anoT').addEventListener('click',e=>{if(e.target.closest('[data-zimg]'))return;if(e.target.closest('[data-sfx]')){$('anoAl').dataset.sf='';renderAno();return}const tr=e.target.closest('tr[data-ak]');if(tr){if(anoTab==='des'){anoTab='est';$('anoQ').value=tr.dataset.ak.slice(1)}anoOpen=anoOpen===tr.dataset.ak?null:tr.dataset.ak;renderAno()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-apdf]');if(b&&$('vBal').contains(b)){e.preventDefault();anoPDF(b.dataset.apdf,b)}});
+$('anoCliBar').addEventListener('change',async e=>{const t=e.target.closest('[data-alogo]');if(!t||!t.files[0])return;const m=$('mAno');
+  if(!assets||!db){m.className='msg err';m.textContent='Não consigo guardar imagens nesta vista.';return}
+  try{m.className='msg';m.textContent='A carregar o logótipo…';const f=/svg/i.test(t.files[0].type)?t.files[0]:await shrink(t.files[0],800);const up=await assets.upload(f);const id=up.id||up.opaque_id||String(up.url||'').split('/').pop();
+    await db.doc('clientes/'+estKey(t.dataset.alogo).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_.-]/g,'_')).set({nome:t.dataset.alogo,logo:id,quando:new Date().toISOString()});clientesLogo[estKey(t.dataset.alogo)]=id;m.textContent='Logótipo guardado.';renderAno()}
+  catch(x){m.className='msg err';m.textContent='Não consegui guardar o logótipo.'}});
+$('anoCsv').onclick=()=>{const x=window.__anoCsv;if(!x)return;const csv='﻿'+x.csv.map(r=>r.map(v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n');
+  claude.use('downloads').then(dl=>dl?dl.save({filename:'balanco-'+x.a+'-'+anoTab+'.csv',data:csv}):Promise.reject({code:'unavailable'})).catch(z=>{if(!z||z.code!=='declined'){$('mAno').className='msg err';$('mAno').textContent='Não consegui exportar o ficheiro.'}})};
+
+// ---------- Relatório anual por cliente em PDF (mesmo modelo da folha da OP) ----------
+let clientesLogo={};
+function jsPDFload(){if(window.jspdf)return Promise.resolve(window.jspdf);const um=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=()=>window.jspdf?ok(window.jspdf):ko(new Error('jsPDF'));s.onerror=()=>ko(new Error('jsPDF'));document.head.appendChild(s)});
+  return um('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(()=>um('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'))}
+async function imgData(src){if(!src)return '';if(src.startsWith('data:'))return src;try{const b=await (await fetch(src)).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)})}catch(e){return ''}}
+function imgTam(d){return new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth||1,i.naturalHeight||1]);i.onerror=()=>r([1,1]);i.src=d})}
+async function imgPDF(d){if(!d)return null;if(/^data:image\/(png|jpe?g)/i.test(d))return{d,f:/png/i.test(d)?'PNG':'JPEG',wh:await imgTam(d)};
+  // outros formatos (webp, svg…): converte para PNG
+  try{const wh=await imgTam(d),c=document.createElement('canvas');c.width=Math.min(600,wh[0]);c.height=Math.round(c.width*wh[1]/wh[0]);const i=new Image();await new Promise((ok,ko)=>{i.onload=ok;i.onerror=ko;i.src=d});c.getContext('2d').drawImage(i,0,0,c.width,c.height);return{d:c.toDataURL('image/png'),f:'PNG',wh:[c.width,c.height]}}catch(e){return null}}
+async function anoPDF(cli,btn){
+  const m=$('mAno');const dl=await claude.use('downloads').catch(()=>null);
+  if(!dl){m.className='msg err';m.textContent='Esta vista não deixa guardar ficheiros. Abre a app no claude.ai.';return}
+  if(btn)btn.disabled=true;m.className='msg';m.textContent='A preparar o PDF de '+cli+'…';
+  try{
+    const {jsPDF}=await jsPDFload();
+    const ks=Object.keys(anos).sort(),a=$('anoSel').value||ks[ks.length-1],d=await anoCarregar(a),r=anoCalc(d,cli);
+    const all=await Promise.all(ks.map(anoCarregar)),R=ks.map((k,i)=>({a:k,r:all[i]?anoCalc(all[i],cli):null})).filter(x=>x.r);
+    const doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=12;
+    const NAVY=[31,56,100],INK=[20,33,61],MUT=[107,117,144],PINK=[168,33,110],GREEN=[30,142,90],ORANGE=[180,101,26],LINE=[227,232,242];
+    const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+    const grad=(x,y,w,h,c1,c2,n=60)=>{for(let i=0;i<n;i++){const t=i/(n-1),c=c1.map((v,j)=>Math.round(v+(c2[j]-v)*t));doc.setFillColor(...c);doc.rect(x+w*i/n,y,w/n+.2,h,'F')}};
+    const logoI=await imgPDF((document.querySelector('.logo')||{}).src||'');
+    const lc=clientesLogo[estKey(cli)],cliI=lc?await imgPDF(await imgData('/_blob/'+lc)):null;
+    const fit=(im,x,y,w,h)=>{if(!im)return;const k=Math.min(w/im.wh[0],h/im.wh[1]),iw=im.wh[0]*k,ih=im.wh[1]*k;doc.addImage(im.d,im.f,x+(w-iw)/2,y+(h-ih)/2,iw,ih)};
+    const cab=(pg)=>{grad(0,0,W,30,[15,26,48],NAVY);
+      if(logoI){doc.setFillColor(255,255,255);doc.roundedRect(M,6,30,18,2,2,'F');fit(logoI,M+1.5,7.5,27,15)}
+      doc.setTextColor(170,182,211);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text('ANÁLISE ANUAL DE ESTAMPAGEM',M+36,11,{charSpace:.6});
+      doc.setTextColor(255,255,255);doc.setFontSize(20);doc.text(String(a),M+36,20);
+      doc.setFontSize(10.5);doc.text(doc.splitTextToSize(cli,95)[0],M+36,26);
+      doc.setFillColor(255,255,255);doc.roundedRect(W-M-46,5,46,20,2,2,'F');
+      if(cliI)fit(cliI,W-M-44.5,6.5,43,17);else{doc.setTextColor(...MUT);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text('Logótipo do cliente',W-M-23,16,{align:'center'})}
+      const acc=[[194,38,143],[123,63,160],[31,143,214]];for(let i=0;i<80;i++){const t=i/79,s=t<.5?0:1,u=t<.5?t*2:(t-.5)*2,c=acc[s].map((v,j)=>Math.round(v+(acc[s+1][j]-v)*u));doc.setFillColor(...c);doc.rect(W*i/80,30,W/80+.2,1.4,'F')}
+      return 38};
+    let y=cab(1);
+    // números do ano
+    const prev=R.find(x=>x.a===String(a-1)),var_=(v,p)=>p?((v-p)/p*100):null;
+    const kp=[['Peças estampadas',fmtN(r.ent),prev?var_(r.ent,prev.r.ent):null],['OPs',fmtN(r.nOP),prev?var_(r.nOP,prev.r.nOP):null],['OFs',fmtN(r.nOF),null],['Faturado nas OPs',eur(r.val),prev?var_(r.val,prev.r.val):null],
+      ['Estampados usados',fmtN(r.est.size),null],['Desenhos novos',fmtN(r.criados.length),prev?var_(r.criados.length,prev.r.criados.length):null],['Peças em curso',fmtN(r.curso),null],['Peças pedidas',fmtN(r.ped),null]];
+    const kw=(W-2*M-3*4)/4;
+    kp.forEach((k,i)=>{const x=M+(i%4)*(kw+4),yy=y+Math.floor(i/4)*20;doc.setFillColor(243,245,249);doc.roundedRect(x,yy,kw,17,2,2,'F');
+      if(i===0){doc.setDrawColor(...NAVY);doc.setLineWidth(.5);doc.roundedRect(x,yy,kw,17,2,2,'S')}
+      doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...(i===0?PINK:NAVY));doc.text(k[1],x+3,yy+8);
+      doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(k[0],x+3,yy+13.5);
+      if(k[2]!=null&&isFinite(k[2])){doc.setFont('helvetica','bold');doc.setTextColor(...(k[2]>=0?GREEN:ORANGE));doc.setFontSize(7);doc.text((k[2]>=0?'+':'')+k[2].toFixed(0)+'% vs '+(a-1),x+kw-2,yy+5,{align:'right'})}});
+    y+=44;
+    // gráfico: peças por mês, todos os anos
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...INK);doc.text('Peças estampadas por mês',M,y);
+    let lx=W-M;R.slice().reverse().forEach(x=>{const c=hex(anoCor(x.a));doc.setFontSize(8);const tw=doc.getTextWidth(x.a);lx-=tw;doc.setTextColor(...INK);doc.text(x.a,lx,y);lx-=4;doc.setFillColor(...c);doc.rect(lx,y-2.6,3,3,'F');lx-=4});
+    y+=3;const gh=42,gw=W-2*M-12,gx=M+12,mx=Math.max(1,...R.flatMap(x=>x.r.porMes));
+    doc.setDrawColor(...LINE);doc.setLineWidth(.2);[0,.5,1].forEach(t=>{const yy=y+gh-t*gh;doc.line(gx,yy,gx+gw,yy);doc.setFontSize(6.5);doc.setTextColor(...MUT);doc.setFont('helvetica','normal');doc.text(fmtN(Math.round(mx*t)),gx-1.5,yy+1,{align:'right'})});
+    const mes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],bw=gw/12,nb=R.length,b1=(bw-3)/Math.max(1,nb);
+    mes.forEach((n,i)=>{R.forEach((x,j)=>{const v=x.r.porMes[i],h=v/mx*gh;if(h>0){doc.setFillColor(...hex(anoCor(x.a)));doc.rect(gx+i*bw+1.5+j*b1,y+gh-h,b1-.4,h,'F')}});doc.setFontSize(7);doc.setTextColor(...MUT);doc.text(n,gx+i*bw+bw/2,y+gh+4,{align:'center'})});
+    y+=gh+10;
+    if(R.length>1){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...INK);doc.text('Comparação entre anos',M,y);y+=2;
+      const cols=['Ano','Peças estampadas','OPs','OFs','Estampados usados','Desenhos novos','Faturado'],cw=[18,34,20,20,32,30,(W-2*M)-154];
+      y=tabela(doc,y,cols,cw,R.map(x=>[x.a,fmtN(x.r.ent),fmtN(x.r.nOP),fmtN(x.r.nOF),fmtN(x.r.est.size),fmtN(x.r.criados.length),eur(x.r.val)]),{cab,M,W,H,al:'lrrrrrr'});y+=6}
+    // estampados
+    const L=[...r.est.values()].sort((p,q)=>q.ent-p.ent);
+    if(y>H-50){doc.addPage();y=cab()}
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...INK);doc.text('Estampados de '+a+' ('+L.length+')',M,y);y+=2;
+    const th={};for(const e of L){const t=anoThumb(e.c);th[e.c]=t?await imgPDF(await imgData(t)):null}
+    y=tabela(doc,y,['','Estampado','Descrição','OFs','Peças','Faturado'],[14,30,(W-2*M)-112,14,26,28],
+      L.map(e=>[{img:th[e.c]},e.c,(d.est[e.c]||[])[0]||'',String(e.ofs.size),fmtN(e.ent),eur(e.val)]),{cab,M,W,H,rh:12,fit,al:'lllrrr'});
+    y+=6;
+    // desenhos novos
+    const C=r.criados.map(c=>({c,m:d.est[c]||[],e:r.est.get(c)})).sort((p,q)=>String(q.m[3]).localeCompare(String(p.m[3])));
+    if(C.length){if(y>H-40){doc.addPage();y=cab()}
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...INK);doc.text('Desenhos criados em '+a+' ('+C.length+', '+C.filter(x=>x.e).length+' já estampados)',M,y);y+=2;
+      y=tabela(doc,y,['Desenho','Descrição','Criado','Peças estampadas'],[30,(W-2*M)-92,26,36],C.map(x=>[x.c,x.m[0]||'',dPT(x.m[3]),x.e?fmtN(x.e.ent):'ainda não']),{cab,M,W,H,al:'lllr',warn:3});y+=6}
+    // OFs e faturas
+    const G=new Map();for(const o of r.ops){const k=ofK(o);let g=G.get(k);if(!g){g={of:ofB(o),op:o[0],ops:new Set(),d:o[2],ls:[]};G.set(k,g)}g.ops.add(o[0]);g.ls.push(o)}
+    const GL=[...G.values()].sort((p,q)=>p.d.localeCompare(q.d)||p.op-q.op);
+    if(y>H-40){doc.addPage();y=cab()}
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...INK);doc.text('OFs e faturas ('+GL.length+')',M,y);y+=2;
+    y=tabela(doc,y,['OF','OP','Data','Estampados','Peças','Fatura'],[26,14,20,(W-2*M)-112,20,32],GL.map(g=>{const fs=[...new Set(g.ls.flatMap(o=>o[8].map(f=>f[0])))],pend=g.ls.some(o=>o[6]==='p');
+      return [g.of,[...g.ops].join(', '),dPT(g.d),[...new Set(g.ls.map(o=>o[3]))].join(', '),fmtN(pecOF(g.ls,5)),fs.length?fs.map(f=>'FT '+f).join(', '):(pend?'em curso':'sem fatura')]}),{cab,M,W,H,warn:5,al:'llllrl'});
+    // rodapé
+    const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.line(M,H-12,W-M,H-12);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...MUT);
+      doc.text('INOVASTAMP LDA · NIF 510 723 535 · Travessa do Parque Industrial Nº240, 4830-835 Vilela, Póvoa de Lanhoso',M,H-7.5);
+      doc.text('Dados do Atom Gest a '+dPT(String(d.gerado).slice(0,10))+' · Página '+i+' de '+n,W-M,H-7.5,{align:'right'})}
+    const nome='Analise '+a+' - '+cli.replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()+'.pdf';
+    await dl.save({filename:nome,data:doc.output('blob')});
+    m.className='msg';m.textContent='PDF pronto: '+nome;
+  }catch(e){if(!e||e.code!=='declined'){m.className='msg err';m.textContent='Não consegui gerar o PDF'+(e&&e.message==='jsPDF'?' (não carreguei o gerador de PDF; verifica a internet).':'.')}}
+  finally{if(btn)btn.disabled=false}
+}
+function tabela(doc,y,cols,cw,rows,o){
+  const {M,W,H}=o,rh=o.rh||7,hh=7;
+  const head=()=>{doc.setFillColor(20,33,61);doc.rect(M,y,W-2*M,hh,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(255,255,255);let x=M;cols.forEach((c,i)=>{const r=(o.al||'')[i]==='r';doc.text(c,r?x+cw[i]-2:x+2,y+4.8,{align:r?'right':'left'});x+=cw[i]});y+=hh};
+  head();
+  rows.forEach((row,ri)=>{if(y+rh>H-16){doc.addPage();y=o.cab();head()}
+    if(ri%2){doc.setFillColor(247,249,253);doc.rect(M,y,W-2*M,rh,'F')}
+    let x=M;row.forEach((v,i)=>{const c=cols[i],r=(o.al||'')[i]==='r';
+      if(v&&typeof v==='object'){if(v.img&&o.fit)o.fit(v.img,x+1,y+1,cw[i]-2,rh-2)}
+      else{const t=doc.splitTextToSize(String(v),cw[i]-4)[0]||'';doc.setFont('helvetica',(i===0||/^(Estampado|Desenho|OF)$/.test(c))?'bold':'normal');doc.setFontSize(8);
+        const w=o.warn===i&&/sem fatura|em curso|ainda não/.test(t);doc.setTextColor(...(w?[180,101,26]:/^(Estampado|Desenho)$/.test(c)?[31,56,100]:[20,33,61]));
+        doc.text(t,r?x+cw[i]-2:x+2,y+rh/2+1.2,{align:r?'right':'left'})}
+      x+=cw[i]});
+    doc.setDrawColor(227,232,242);doc.setLineWidth(.15);doc.line(M,y+rh,W-M,y+rh);y+=rh});
+  return y+2}
+
 function balDatas(){if(!$('balDe').value){const d=new Date();$('balDe').value=today().slice(0,8)+'01';$('balAte').value=today()}return[$('balDe').value,$('balAte').value||'9999']}
 function renderBal(){
   const [de,ate]=balDatas(),q=($('balQ').value||'').trim().toLowerCase(),all=$('balAll').checked,cli=$('balCli').value;
@@ -676,7 +1076,7 @@ function balDet(g,b){
 for(const id of ['balCli','balDe','balAte','balAll'])$(id).addEventListener('change',()=>renderBal());
 $('balQ').addEventListener('input',()=>renderBal());
 $('balCsv').onclick=()=>{const m=window.__balMov||[];const csv='﻿Data;Movimento;Cliente;OF;Documento;Peças\n'+m.map(x=>[dPT(x.d),x.t,x.cli,x.of,x.doc,(x.t==='Saída'?-1:1)*x.n].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='balanco-'+$('balDe').value+'-a-'+$('balAte').value+'.csv';document.body.appendChild(a);a.click();a.remove()};
+  claude.use('downloads').then(dl=>dl?dl.save({filename:'balanco-'+$('balDe').value+'-a-'+$('balAte').value+'.csv',data:csv}):Promise.reject({code:'unavailable'})).catch(x=>{if(!x||x.code!=='declined'){$('mBal').className='msg err';$('mBal').textContent='Não consegui exportar o ficheiro.'}})};
 $('balT').addEventListener('click',async e=>{const t=e.target,m=$('mBal');
   const tr=t.closest('tr[data-bg]');if(tr){balOpen=balOpen===tr.dataset.bg?null:tr.dataset.bg;renderBal();return}
   const det=t.closest('tr.det');if(!det||!db)return;
@@ -721,7 +1121,7 @@ $('bModo').onclick=async()=>{
 };
 function show(v){if(v==='prod'||v==='amo'){$('tipoF').value=v==='amo'?'OA':'OP';$('hProd').textContent=v==='amo'?'Amostras: OA digitais':'Produção: OP digitais'}const vv=v==='amo'?'prod':v;for(const [sec,k] of [['vNova','nova'],['vProd','prod'],['vBal','bal']])$(sec).classList.toggle('hide',vv!==k);$('vLista').classList.toggle('hide',!(v==='pend'||v==='todas'));
   for(const [b,k] of [['tNova','nova'],['tPend','pend'],['tProd','prod'],['tAmo','amo'],['tLista','todas'],['tBal','bal']])$(b).setAttribute('aria-pressed',v===k);
-  if(vv==='prod'||v==='bal')lerSync();if(vv==='prod'){renderProd();return}if(v==='bal'){renderBal();return}
+  if(vv==='prod'||v==='bal')lerSync();if(vv==='prod'){renderProd();return}if(v==='bal'){renderBal();renderAno();return}
   if(v!=='nova'){vista=v;$('hLista').textContent=v==='pend'?'Guias por lançar (até a OP estar lançada)':'Todas as guias';$('filt').classList.toggle('hide',v==='pend');renderList()}}
 $('tNova').onclick=()=>show('nova');$('tBal').onclick=()=>show('bal');$('tProd').onclick=()=>show('prod');$('tAmo').onclick=()=>show('amo');$('tPend').onclick=()=>show('pend');$('tLista').onclick=()=>show('todas');
 
@@ -736,6 +1136,9 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();
   if(!db){$('lEmpty').textContent='Sem ligação ao armazenamento. Abre a app com a tua conta Claude.';return}
   const t=setTimeout(()=>{if(!guias.length)$('lEmpty').textContent='Ainda a carregar… se demorar, volta a abrir a app.'},10000);
   db.collection('remessas').onSnapshot(s=>{remessas=s.docs.map(d=>d.data());if(!$('vBal').classList.contains('hide'))renderBal()},()=>{});
+  db.collection('clientes').onSnapshot(s=>{clientesLogo={};for(const d of s.docs){const x=d.data();if(x&&x.nome&&x.logo)clientesLogo[estKey(x.nome)]=x.logo}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
+  db.collection('anos').onSnapshot(s=>{anos={};for(const d of s.docs){const x=d.data();if(x&&x.ano&&x.url)anos[String(x.ano)]=x}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
+  db.collection('estampados').onSnapshot(s=>{estampados={};for(const d of s.docs){const x=d.data();if(x&&x.codigo)estampados[estKey(x.codigo)]=x}if(!$('vProd').classList.contains('hide'))renderProd()},()=>{});
   db.collection('registos').onSnapshot(s=>{registos=s.docs.map(d=>d.data());if(!$('vProd').classList.contains('hide'))renderProd()},()=>{});
   db.collection('guias').onSnapshot(s=>{clearTimeout(t);guias=s.docs.map(d=>d.data()).sort((a,b)=>String(b.criadaEm).localeCompare(String(a.criadaEm)));renderList();if(!$('vBal').classList.contains('hide'))renderBal();if(!$('vProd').classList.contains('hide'))renderProd()},
     ()=>{clearTimeout(t);$('lEmpty').textContent='Erro ao carregar as guias.'});
