@@ -1134,7 +1134,9 @@ $('balT').addEventListener('click',async e=>{const t=e.target,m=$('mBal');
 let syncInfo=null;
 async function lerSync(){if(!db)return;try{const d=await db.doc('config/sync').get();syncInfo=d.exists?d.data():null}catch(e){}
   const t=syncInfo?`Última atualização com o Atom Gest: ${esc(syncInfo.quando||'')}${syncInfo.nota?' · '+esc(syncInfo.nota):''}${syncInfo.pedido?` · <b>atualização pedida às ${esc(syncInfo.pedido)}</b>`:''}`:'Ainda sem atualizações automáticas com o Atom Gest.';
-  document.querySelectorAll('[data-synctxt]').forEach(x=>x.innerHTML=t)}
+  document.querySelectorAll('[data-synctxt]').forEach(x=>x.innerHTML=t);
+  if(syncInfo&&!syncInfo.pedido)document.querySelectorAll('[data-sync]').forEach(b=>{if(b.disabled&&/Pedido enviado/.test(b.textContent)){b.disabled=false;b.textContent='✓ Atualizado ('+(syncInfo.quando||'')+')'}})}
+setInterval(()=>{if(syncInfo&&syncInfo.pedido)lerSync()},20000);
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-sync]');if(!t||!db)return;t.disabled=true;
   try{await enviarClaude(t,'SINCRONIZAR com os Pendentes de OP do Atom Gest (botão Atualizar): produção registada (Disponível), guias de remessa tiradas (Entregue) e OP novas.');
     await db.doc('config/sync').set({...(syncInfo||{}),pedido:stamp()});await lerSync();t.textContent='Pedido enviado ✓'}
