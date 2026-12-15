@@ -617,24 +617,30 @@ const semMaqArt=g=>{const ea={...(g.estArt||{})};for(const i of Object.keys(ea))
 const CLIS={ANGLOTEX:'Anglotex',GABRITEX:'Gabritex',GBTX:'GBTX',MARGEM:'Margem Exigente'};
 function cliKey(c){const w=String(c||'').trim().split(/[\s,.-]+/)[0].toUpperCase();return CLIS[w]||String(c||'Sem cliente').trim()}
 function renderGRA(){const el=$('gra');if(!el)return;
-  if(modo!=='gestao'||$('tipoF').value!=='OA'){el.innerHTML='';return}
-  const prontas=guias.filter(g=>TD(g)==='OA'&&g.estado==='producao'&&!g.grPedida);
+  if(modo!=='gestao'){el.innerHTML='';return}
+  const A=$('tipoF').value==='OA',T=A?'OA':'OP';
+  const prontas=guias.filter(g=>TD(g)===T&&g.estado==='producao'&&!g.grPedida);
   if(!prontas.length){el.innerHTML='';return}
-  const pc={};for(const g of prontas)(pc[g.cliente||'—']=pc[g.cliente||'—']||[]).push(g);
-  el.innerHTML=`<div class="line"><h3>Guia de Remessa A</h3><p class="sub">OA com produção registada, prontas a sair. Escolhe as OA do mesmo cliente que vão juntas e pede-me a guia, ou tira-a tu no Atom Gest.</p>`+
-   Object.entries(pc).map(([c,gs])=>`<p><b>${esc(c)}</b></p>`+gs.map(g=>{const b=balOP(g),n=b?Math.max(0,b.prod-b.sai):0;return `<label class="chk"><input type="checkbox" data-grasel="${esc(g.id)}" data-cli="${esc(c)}"> OA ${esc(g.op||'—')} · OF ${esc(OFde(g)||'—')} · ${n} peça(s) · ${esc(artigosDe(g).map(a=>a.codigo).join(', '))}</label>`}).join('')).join('')+
-   `<div class="actions"><button class="btn pri" data-grapedir="1">Pedir ao Claude a Guia de Remessa A com as OA escolhidas</button></div><div class="msg" id="mGra"></div></div>`}
+  const pc={};for(const g of prontas)(pc[cliKey(g.cliente)||'—']=pc[cliKey(g.cliente)||'—']||[]).push(g);
+  const tit=A?'Guia de Remessa A':'Prontas para a GR',
+    sub=A?'OA com produção registada, prontas a sair. Escolhe as OA do mesmo cliente que vão juntas e pede-me a guia, ou tira-a tu no Atom Gest.'
+         :'OP com produção registada no Atom Gest, prontas para a guia de remessa. Escolhe as OP do mesmo cliente que saem juntas (pode ser só uma) e pede-me a GR, ou tira-a tu no Atom Gest.';
+  el.innerHTML=`<div class="line"><h3>${tit} <span class="sub">(${prontas.length})</span></h3><p class="sub">${sub}</p>`+
+   Object.entries(pc).sort((x,y)=>x[0].localeCompare(y[0])).map(([c,gs])=>`<p><b>${esc(c)}</b> <span class="sub">(${gs.length})</span></p>`+gs.map(g=>{const b=balOP(g),n=b?Math.max(0,b.prod-b.sai):0;return `<label class="chk"><input type="checkbox" data-grasel="${esc(g.id)}" data-cli="${esc(c)}"> ${T} ${esc(g.op||'—')} · OF ${esc(OFde(g)||'—')} · ${n} peça(s) · ${esc(artigosDe(g).map(a=>a.codigo).join(', '))}</label>`}).join('')).join('')+
+   `<div class="actions"><button class="btn pri" data-grapedir="1">${A?'Pedir ao Claude a Guia de Remessa A com as OA escolhidas':'Pedir ao Claude a GR com as OP escolhidas'}</button></div><div class="msg" id="mGra"></div></div>`}
 $('gra').addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.grapedir)return;const m=$('mGra');
+  const A=$('tipoF').value==='OA',T=A?'OA':'OP',GN=A?'Guia de Remessa A':'GR';
   const sel=[...document.querySelectorAll('#gra [data-grasel]:checked')];
-  if(!sel.length){m.className='msg err';m.textContent='Escolhe pelo menos uma OA.';return}
-  if(new Set(sel.map(x=>x.dataset.cli)).size>1){m.className='msg err';m.textContent='Uma Guia de Remessa A é só para um cliente: escolhe OA do mesmo cliente.';return}
-  if(!t.dataset.sure){t.dataset.sure='1';t.textContent=`Carrega outra vez para pedir a Guia de Remessa A com ${sel.length} OA`;return}
+  if(!sel.length){m.className='msg err';m.textContent=`Escolhe pelo menos uma ${T}.`;return}
+  if(new Set(sel.map(x=>x.dataset.cli)).size>1){m.className='msg err';m.textContent=`Uma ${GN} é só para um cliente: escolhe ${T} do mesmo cliente.`;return}
+  if(!t.dataset.sure){t.dataset.sure='1';t.textContent=`Carrega outra vez para pedir a ${GN} com ${sel.length} ${T}`;return}
   const gs=sel.map(x=>guias.find(g=>g.id===x.dataset.grasel)).filter(Boolean);
-  const linhas=gs.map(g=>{const b=balOP(g),n=b?Math.max(0,b.prod-b.sai):0;return `OA ${g.op} (OF ${OFde(g)}, guia ${g.numeroGuia||'—'}, id ${g.id}): ${n} peças; artigos ${artigosDe(g).map(a=>a.codigo).join(', ')}`});
+  const linhas=gs.map(g=>{const b=balOP(g),n=b?Math.max(0,b.prod-b.sai):0;return `${T} ${g.op} (OF ${OFde(g)}, guia ${g.numeroGuia||'—'}, id ${g.id}): ${n} peças; artigos ${artigosDe(g).map(a=>a.codigo).join(', ')}`});
   t.disabled=true;
-  try{await enviarClaude(t,`TIRAR UMA SÓ GUIA DE REMESSA A (AMOSTRAS, não a GR normal) no Atom Gest para ${gs.length} OA do cliente ${gs[0].cliente}, com tudo o que está Disponível (produção registada):\n- ${linhas.join('\n- ')}\nDepois de certificada, registar a saída de cada OA na app (coleção remessas) com o nº da guia.`);
+  try{await enviarClaude(t,A?`TIRAR UMA SÓ GUIA DE REMESSA A (AMOSTRAS, não a GR normal) no Atom Gest para ${gs.length} OA do cliente ${gs[0].cliente}, com tudo o que está Disponível (produção registada):\n- ${linhas.join('\n- ')}\nDepois de certificada, registar a saída de cada OA na app (coleção remessas) com o nº da guia.`
+      :`TIRAR UMA SÓ GUIA DE REMESSA (GR normal) no Atom Gest para ${gs.length} OP do cliente ${gs[0].cliente}, com tudo o que está Disponível (produção registada):\n- ${linhas.join('\n- ')}\nPreparar a GR e deixar o Hugo validar antes de certificar. Depois de certificada, registar a saída de cada OP na app (coleção remessas) com o nº da GR.`);
     for(const g of gs)await db.doc('guias/'+g.id).update({grPedida:stamp(),atualizadaEm:stamp()});
-    $('mProd').className='msg';$('mProd').textContent=`Guia de Remessa A pedida para ${gs.length} OA. O Claude tira-a no Atom Gest e lança as saídas no Balanço.`}
+    $('mProd').className='msg';$('mProd').textContent=`${GN} pedida para ${gs.length} ${T}. O Claude prepara-a no Atom Gest e lança as saídas no Balanço.`}
   catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}});
 const pdfPv={};
 async function pdfThumb(id){if(pdfPv[id])return pdfPv[id];return pdfPv[id]=(async()=>{const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';if(!window.pdfjsLib){await loadScript(B+'pdf.min.js');await loadScript(B+'pdf.worker.min.js')}
