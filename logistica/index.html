@@ -1287,10 +1287,13 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();show('prod');
     }finally{dvBusy=false}}
   // Ponte com a app do telemóvel (folha Google): o que muda lá chega aqui em segundos, e o contrário em ~1 minuto
   const PONTE_SAIDA='13kQLF20pAyQZDFrqheaIFkklMvwgKPnh',PSAI=new Set(['guias','registos','remessas','espelho']),PFILE=['processo','fotosQC','fotosGuia','proposta'],PTEL=['estArt','maquina','ordemMaq','ordemM','checklist','modeloHugo','estadoProducao'];
-  let ponteOn=false,rawDoc=null,pQ=new Map(),pT=null,pLendo=false;
-  function ponteIniciar(){if(ponteOn||!db)return;ponteOn=true;const raw=db.doc.bind(db);rawDoc=raw;
-    try{db.doc=p=>{const r=raw(p);const [c,id]=String(p).split('/');if(!PSAI.has(c)||!id)return r;
-      return new Proxy(r,{get(t,k){const v=t[k];if(k==='set'||k==='update'||k==='delete')return async(...a)=>{const res=await v.apply(t,a);ponteSai(c,id,k==='delete');return res};return typeof v==='function'?v.bind(t):v}})}}catch(e){}
+  let ponteOn=false,rawDoc=null,pQ=new Map(),pT=null,pLendo=false;const pBase={},pIni={};
+  function ponteVer(c,docs){const vistos=new Set();
+    for(const d of docs){const k=c+'/'+d.id;vistos.add(k);const j=JSON.stringify(d.data());if(!pIni[c]||pBase[k]===undefined&&!pIni[c]){pBase[k]=j;continue}if(pBase[k]!==j){pBase[k]=j;ponteSai(c,d.id,false)}}
+    if(pIni[c])for(const k of Object.keys(pBase))if(k.startsWith(c+'/')&&!vistos.has(k)){delete pBase[k];ponteSai(c,k.slice(c.length+1),true)}
+    pIni[c]=true}
+  function ponteIniciar(){if(ponteOn||!db)return;ponteOn=true;rawDoc=p=>db.doc(p);
+    for(const c of PSAI)db.collection(c).onSnapshot(s=>ponteVer(c,s.docs),()=>{});
     setInterval(ponteLer,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ponteLer()});ponteLer()}
   function ponteSai(c,id,del){pQ.set(c+'/'+id,del);clearTimeout(pT);pT=setTimeout(()=>ponteEnviar().catch(()=>{}),2500)}
   async function ponteEnviar(){if(!mcpD||!pQ.size)return;const it=[...pQ.entries()];pQ.clear();const ch=[];
@@ -1314,16 +1317,16 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();show('prod');
   async function ponteAplicar(x){const {c,id,d}=x;if(!['guias','registos','remessas','pedidos'].includes(c)||!id)return;const ref=rawDoc(c+'/'+id);
     if(c==='pedidos'){if(!d||d.estado!=='novo')return;const ps=await rawDoc('ponteped/'+id).get();if(ps.exists)return;await rawDoc('ponteped/'+id).set({id,quando:stamp()});
       try{if(comments&&comments.sendToClaude&&(await comments.canSendToClaude())==='available'){let anc=null;try{anc=await comments.anchorFor($('hProd'))}catch(e){anc=await comments.anchorFor(document.querySelector('h1')||document.body)}await comments.sendToClaude({anchor:anc,text:('[Pedido do telemóvel '+id+'] '+(d.text||'')).slice(0,3900)})}}catch(e){}return}
-    if(!d){await ref.delete();return}
+    if(!d){delete pBase[c+'/'+id];await ref.delete();return}
     const s=await ref.get(),ex=s.exists?s.data():null;
-    if(c!=='guias'){const nd=ex?{...ex,...d}:{...d};if(ex&&ex.validado===true)nd.validado=true;if(!ex||JSON.stringify(ex)!==JSON.stringify(nd))await ref.set(nd);return}
+    if(c!=='guias'){const nd=ex?{...ex,...d}:{...d};if(ex&&ex.validado===true)nd.validado=true;if(!ex||JSON.stringify(ex)!==JSON.stringify(nd)){pBase[c+'/'+id]=JSON.stringify(nd);await ref.set(nd)}return}
     let nd;if(ex&&String(ex.atualizadaEm||'')>String(d.atualizadaEm||'')){nd={...ex};for(const k of PTEL)if(d[k]!==undefined)nd[k]=d[k]}else{nd={...(ex||{}),...d}}
     const known=new Set();for(const v of Object.values(fich))for(const di of (v.drive||[]))known.add(String(di));
     for(const f of ['processo','fotosQC','fotosGuia']){const loc=(ex&&ex[f])||[];for(const it of loc){const i=typeof it==='string'?it:it&&it.id;if(i)known.add(String(i).replace(/^drive:/,''))}
       const extra=(d[f]||[]).filter(it=>{const i=typeof it==='string'?it:it&&it.id;return i&&!String(i).startsWith('drive:')&&!known.has(String(i))}).map(it=>typeof it==='string'?'drive:'+it:{...it,id:'drive:'+it.id});
       nd[f]=[...loc,...extra]}
     nd.proposta=ex&&ex.proposta!==undefined?ex.proposta:nd.proposta;if(nd.proposta===undefined)delete nd.proposta;
-    if(!ex||JSON.stringify(ex)!==JSON.stringify(nd))await ref.set(nd)}
+    if(!ex||JSON.stringify(ex)!==JSON.stringify(nd)){pBase[c+'/'+id]=JSON.stringify(nd);await ref.set(nd)}}
 })();
 }
 </script>
