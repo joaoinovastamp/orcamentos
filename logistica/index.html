@@ -242,7 +242,7 @@ table.ano .cod{font-weight:800;color:#1F3864;white-space:nowrap}table.ano .mut{c
 <h2>Guias</h2>
 <div class="seg"><button class="btn sm" id="gsRem" aria-pressed="true">Guias de remessa</button><button class="btn sm" id="gsTra" aria-pressed="false">Guias de transporte</button></div>
 <div id="gRemW"><div class="row"><div><label for="gTipo">Tipo</label><select id="gTipo"><option value="OP">Produção (GR)</option><option value="OA">Amostras (Guia de Remessa A)</option></select></div></div><div id="gra"></div></div>
-<div id="gTraW" class="hide"><div class="row"><div><label for="gtQ">Procurar OF</label><input id="gtQ" type="search" placeholder="ex. 1019.26, OP 845, cliente"></div></div><div id="gta"></div></div>
+<div id="gTraW" class="hide"><div class="row"><div><label for="gtModo">Escolher por</label><select id="gtModo"><option value="of">OF</option><option value="gr">GR já tiradas (importar)</option></select></div><div><label for="gtQ">Procurar OF</label><input id="gtQ" type="search" placeholder="ex. 1019.26, OP 845, cliente"></div></div><div id="gta"></div></div>
 </section>
 <section id="vBal" class="hide">
 <h2>Balanço anual</h2>
@@ -677,8 +677,17 @@ function gtGrupos(){const lim=new Date(Date.now()-30*864e5).toISOString().slice(
     const ok=g.estado==='producao'||(g.estado==='fechada'&&rem.some(r=>String(r.data||'')>=lim))||rem.some(r=>String(r.data||'')>=lim);if(!ok)continue;
     const k=cliKey(g.cliente)+'|'+gtOF(g);(gr[k]=gr[k]||{k,cli:cliKey(g.cliente),cliente:g.cliente,of:gtOF(g),gs:[],rem:[]}).gs.push(g);gr[k].rem.push(...rem)}
   return Object.values(gr)}
+function gtGRs(){const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10),m={};
+  for(const r of remessas){const n=String(r.numero||'');if(!/^\d+$/.test(n)||r.gt||String(r.data||'')<lim)continue;const g=guias.find(x=>x.id===r.guiaId);if(g&&TD(g)!=='OP')continue;
+    const o=(m[n]=m[n]||{n,cli:cliKey(r.cliente||(g&&g.cliente)||''),cliente:r.cliente||(g&&g.cliente)||'',data:r.data,rs:[]});o.rs.push(r)}
+  return Object.values(m)}
+function renderGTGR(el,q){const xs=gtGRs().filter(x=>!q||[x.cli,'gr '+x.n,...x.rs.map(r=>'op '+r.op+' '+r.of)].join(' ').toLowerCase().includes(q)),pc={};for(const x of xs)(pc[x.cli]=pc[x.cli]||[]).push(x);
+  el.innerHTML=`<div class="line"><h3>Tirar GT importando GR <span class="sub">(${xs.length} GR sem GT)</span></h3><p class="sub">Escolhe as GR (do mesmo cliente) que vão na GT. Mostro as OF e OP que estão dentro de cada GR.</p>`+
+   (xs.length?Object.entries(pc).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,ys])=>`<p><b>${esc(c)}</b> <span class="sub">(${ys.length})</span></p>`+ys.sort((a,b)=>(+b.n)-(+a.n)).map(x=>{const ped=x.rs.map(r=>{const g=guias.find(y=>y.id===r.guiaId);return g&&g.gtPedida}).filter(Boolean).sort().pop();
+     return `<label class="gtrow"><input type="checkbox" data-gtgr="${esc(x.n)}" data-cli="${esc(c)}"><span><b>GR ${esc(x.n)}</b> · ${esc(String(x.data||'').split('-').reverse().slice(0,2).join('/'))} · ${x.rs.map(r=>`OF ${esc(r.of||'—')} (OP ${esc(r.op||'—')})`).join(', ')} · ${fmtN(x.rs.reduce((s,r)=>s+(+r.total||0),0))} pç${ped?` · <span class="grst">🚚 GT pedida ${esc(ped)}</span>`:''}</span></label>`}).join('')).join(''):'<p class="sub">Não há GR sem GT nos últimos 30 dias.</p>')+
+   `<div class="actions"><button class="btn pri" data-gtpedir="gr">Pedir ao Claude a GT com as GR escolhidas</button></div><div class="msg" id="mGta"></div></div>`}
 function renderGTA(){const el=$('gta');if(!el)return;if(modo!=='gestao'){el.innerHTML='';return}
-  const q=($('gtQ').value||'').trim().toLowerCase();
+  const q=($('gtQ').value||'').trim().toLowerCase();if($('gtModo')&&$('gtModo').value==='gr')return renderGTGR(el,q);
   let gs=gtGrupos().filter(x=>!q||[x.cli,x.of,...x.gs.map(g=>'op '+g.op+' '+OFde(g))].join(' ').toLowerCase().includes(q));
   const gts={};for(const x of gtGrupos())for(const r of x.rem)if(r.gt)(gts[r.gt]=gts[r.gt]||{cli:x.cli,ofs:new Set(),grs:new Set()}),gts[r.gt].ofs.add(x.of),gts[r.gt].grs.add(r.numero);
   const pc={};for(const x of gs)(pc[x.cli]=pc[x.cli]||[]).push(x);
@@ -689,6 +698,17 @@ function renderGTA(){const el=$('gta');if(!el)return;if(modo!=='gestao'){el.inne
    `<div class="actions"><button class="btn pri" data-gtpedir="1">Pedir ao Claude a GT da OF escolhida</button></div><div class="msg" id="mGta"></div></div>`+
    (Object.keys(gts).length?`<details class="line" id="gtDet"${window._gtOpen?' open':''}><summary><b>Ver GT já tiradas (últimos 30 dias): ${Object.keys(gts).length}</b></summary>`+Object.entries(gts).sort((a,b)=>(+b[0]||0)-(+a[0]||0)).map(([n,v])=>`<div class="grrow"><b>GT ${esc(n)}</b> · ${esc(v.cli)} · OF ${[...v.ofs].map(esc).join(', ')} · GR ${[...v.grs].map(esc).join(', ')}</div>`).join('')+'</details>':'')}
 $('gta').addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.gtpedir)return;const m=$('mGta');
+  if(t.dataset.gtpedir==='gr'){const sel=[...document.querySelectorAll('#gta [data-gtgr]:checked')];
+    if(!sel.length){m.className='msg err';m.textContent='Escolhe pelo menos uma GR.';return}
+    if(new Set(sel.map(x=>x.dataset.cli)).size>1){m.className='msg err';m.textContent='Uma GT é só para um cliente: escolhe GR do mesmo cliente.';return}
+    if(!t.dataset.sure){t.dataset.sure='1';t.textContent=`Carrega outra vez para pedir a GT (${sel.length} GR)`;return}
+    const G=gtGRs(),xs=sel.map(s=>G.find(x=>x.n===s.dataset.gtgr)).filter(Boolean);if(!xs.length)return;
+    const linhas=xs.map(x=>`GR ${x.n}: ${x.rs.map(r=>`OF ${r.of||'—'} (OP ${r.op||'—'}, ${r.total||0} pç)`).join(', ')}`);t.disabled=true;
+    try{const via=await enviarClaude(t,`TIRAR GUIA DE TRANSPORTE (GT) no Atom Gest para o cliente ${xs[0].cliente}, importando as GR já tiradas (pedido do Hugo pelo botão):\n- ${linhas.join('\n- ')}\nPreparar a GT e deixar o Hugo validar antes de certificar. Depois de certificada, escrever o nº da GT nessas remessas (campo gt).`);
+      for(const x of xs)for(const r of x.rs)if(r.guiaId)try{await db.doc('guias/'+r.guiaId).update({gtPedida:stamp(),atualizadaEm:stamp()})}catch(y){}
+      renderGTA();const mm=$('mGta');mm.className='msg';mm.textContent=`GT pedida com ${xs.length} GR.`+(via==='fila'?' (Fica na fila.)':'')}
+    catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}
+    return}
   const sel=[...document.querySelectorAll('#gta [data-gtsel]:checked')];
   if(!sel.length){m.className='msg err';m.textContent='Escolhe pelo menos uma OF.';return}
   if(new Set(sel.map(x=>x.dataset.cli)).size>1){m.className='msg err';m.textContent='Uma GT é só para um cliente: escolhe OF do mesmo cliente.';return}
@@ -700,7 +720,7 @@ $('gta').addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.d
     for(const x of xs)for(const g of x.gs)try{await db.doc('guias/'+g.id).update({gtPedida:stamp(),atualizadaEm:stamp()})}catch(y){}
     renderGTA();const mm=$('mGta');mm.className='msg';mm.textContent=`GT pedida para ${xs.length} OF.`+(via==='fila'?' (Fica na fila.)':'')}
   catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}});
-$('gtQ').addEventListener('input',()=>renderGTA());
+$('gtQ').addEventListener('input',()=>renderGTA());$('gtModo').addEventListener('change',()=>renderGTA());
 $('vGuias').addEventListener('toggle',e=>{if(e.target.id==='grDet')window._grOpen=e.target.open;if(e.target.id==='gtDet')window._gtOpen=e.target.open},true);
 $('gTipo').addEventListener('change',()=>renderGRA());
 function showG(tra){$('gsRem').setAttribute('aria-pressed',!tra);$('gsTra').setAttribute('aria-pressed',!!tra);$('gRemW').classList.toggle('hide',!!tra);$('gTraW').classList.toggle('hide',!tra);tra?renderGTA():renderGRA()}
