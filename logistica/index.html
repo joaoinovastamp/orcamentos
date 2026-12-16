@@ -1246,7 +1246,7 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();show('prod');
   let fich={},espC={},mcpD=null,dvBusy=false,dvTimer=null;
   if(!window.LG_GH)db.collection('espelho').onSnapshot(s=>{for(const d of s.docs){const x=d.data();const id=d.id||(x&&x.codigo?'est_'+estKey(x.codigo):'');if(id&&x)espC[id]=JSON.stringify(x)}},()=>{});const PASTA_DRIVE='1tHyyvXFO6qdLTz3T0gC0xSTysFE1ve4H';
   if(!window.LG_GH)db.collection('ficheiros').onSnapshot(s=>{fich={};for(const d of s.docs){const x=d.data();if(x&&x.aid)fich[x.aid]=x}agendarDrive()},()=>{});
-  if(!window.LG_GH)claude.use('mcp').then(m=>{mcpD=m;agendarDrive()}).catch(()=>{});
+  if(!window.LG_GH)claude.use('mcp').then(m=>{mcpD=m;agendarDrive();if(m)ponteIniciar()}).catch(()=>{});
   function agendarDrive(){clearTimeout(dvTimer);dvTimer=setTimeout(()=>espelharDrive().catch(()=>{}),4000)}
   const b64d=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(b)});
   async function upDrive(blob,nome,tipo,fa){
@@ -1285,6 +1285,45 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();show('prod');
         const k=JSON.stringify(v);if(espC[g.id]!==k){espC[g.id]=k;await db.doc('espelho/'+g.id).set(v)}}
       for(const e of Object.values(estampados||{})){const d=e&&e.foto&&(fich[e.foto]||{}).drive;if(!d)continue;const id='est_'+estKey(e.codigo);const v={codigo:e.codigo,foto:d[0],quando:e.quando||''};const k=JSON.stringify(v);if(espC[id]!==k){espC[id]=k;await db.doc('espelho/'+id).set(v)}}
     }finally{dvBusy=false}}
+  // Ponte com a app do telemóvel (folha Google): o que muda lá chega aqui em segundos, e o contrário em ~1 minuto
+  const PONTE_SAIDA='13kQLF20pAyQZDFrqheaIFkklMvwgKPnh',PSAI=new Set(['guias','registos','remessas','espelho']),PFILE=['processo','fotosQC','fotosGuia','proposta'],PTEL=['estArt','maquina','ordemMaq','ordemM','checklist','modeloHugo','estadoProducao'];
+  let ponteOn=false,rawDoc=null,pQ=new Map(),pT=null,pLendo=false;
+  function ponteIniciar(){if(ponteOn||!db)return;ponteOn=true;const raw=db.doc.bind(db);rawDoc=raw;
+    try{db.doc=p=>{const r=raw(p);const [c,id]=String(p).split('/');if(!PSAI.has(c)||!id)return r;
+      return new Proxy(r,{get(t,k){const v=t[k];if(k==='set'||k==='update'||k==='delete')return async(...a)=>{const res=await v.apply(t,a);ponteSai(c,id,k==='delete');return res};return typeof v==='function'?v.bind(t):v}})}}catch(e){}
+    setInterval(ponteLer,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ponteLer()});ponteLer()}
+  function ponteSai(c,id,del){pQ.set(c+'/'+id,del);clearTimeout(pT);pT=setTimeout(()=>ponteEnviar().catch(()=>{}),2500)}
+  async function ponteEnviar(){if(!mcpD||!pQ.size)return;const it=[...pQ.entries()];pQ.clear();const ch=[];
+    for(const [k,del] of it){const [c,id]=k.split('/');
+      if(c==='espelho'){if(del)continue;const s=await rawDoc(k).get();if(!s.exists)continue;const x=s.data()||{};
+        if(id.startsWith('est_')){if(x.codigo)ch.push({op:'set',c:'estampados',id:String(x.codigo),d:{codigo:x.codigo,foto:x.foto,quando:x.quando||''}})}
+        else ch.push({op:'patch',c:'guias',id,d:{processo:x.processo||[],fotosQC:x.fotosQC||[],fotosGuia:x.fotosGuia||[]}});continue}
+      if(del){ch.push({op:'del',c,id});continue}
+      const s=await rawDoc(k).get();if(!s.exists)continue;const x={...s.data()};
+      if(c==='guias'){for(const f of PFILE)delete x[f];ch.push({op:'patch',c,id,d:x,novo:true})}else ch.push({op:'set',c,id,d:x})}
+    if(!ch.length)return;const txt=JSON.stringify({ch,quando:stamp()});
+    try{await mcpD.callTool('Google Drive','create_file',{title:'ponte-in-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.json',contentMimeType:'application/json',base64Content:btoa(unescape(encodeURIComponent(txt))),parentId:PASTA_DRIVE,disableConversionToGoogleType:true})}
+    catch(e){for(const [k,d] of it)if(!pQ.has(k))pQ.set(k,d);clearTimeout(pT);pT=setTimeout(()=>ponteEnviar().catch(()=>{}),30000)}}
+  async function ponteLer(){if(!mcpD||!rawDoc||pLendo||document.hidden)return;pLendo=true;
+    try{const r=await mcpD.callTool('Google Drive','download_file_content',{fileId:PONTE_SAIDA});const p=r.payload||{};const b64=p.content||p.base64Content||p.data||(typeof p==='string'?p:'');if(!b64)return;
+      const o=JSON.parse(decodeURIComponent(escape(atob(b64))));const cs=await rawDoc('config/ponte').get();let seq=cs.exists?(+cs.data().seq||0):0;
+      const novos=(o.ch||[]).filter(x=>x.s>seq).sort((a,b)=>a.s-b.s);if(!novos.length)return;
+      for(const x of novos){try{await ponteAplicar(x)}catch(e){}seq=x.s}
+      await rawDoc('config/ponte').set({seq,quando:stamp()})}
+    catch(e){}finally{pLendo=false}}
+  async function ponteAplicar(x){const {c,id,d}=x;if(!['guias','registos','remessas','pedidos'].includes(c)||!id)return;const ref=rawDoc(c+'/'+id);
+    if(c==='pedidos'){if(!d||d.estado!=='novo')return;const ps=await rawDoc('ponteped/'+id).get();if(ps.exists)return;await rawDoc('ponteped/'+id).set({id,quando:stamp()});
+      try{if(comments&&comments.sendToClaude&&(await comments.canSendToClaude())==='available'){let anc=null;try{anc=await comments.anchorFor($('hProd'))}catch(e){anc=await comments.anchorFor(document.querySelector('h1')||document.body)}await comments.sendToClaude({anchor:anc,text:('[Pedido do telemóvel '+id+'] '+(d.text||'')).slice(0,3900)})}}catch(e){}return}
+    if(!d){await ref.delete();return}
+    const s=await ref.get(),ex=s.exists?s.data():null;
+    if(c!=='guias'){const nd=ex?{...ex,...d}:{...d};if(ex&&ex.validado===true)nd.validado=true;if(!ex||JSON.stringify(ex)!==JSON.stringify(nd))await ref.set(nd);return}
+    let nd;if(ex&&String(ex.atualizadaEm||'')>String(d.atualizadaEm||'')){nd={...ex};for(const k of PTEL)if(d[k]!==undefined)nd[k]=d[k]}else{nd={...(ex||{}),...d}}
+    const known=new Set();for(const v of Object.values(fich))for(const di of (v.drive||[]))known.add(String(di));
+    for(const f of ['processo','fotosQC','fotosGuia']){const loc=(ex&&ex[f])||[];for(const it of loc){const i=typeof it==='string'?it:it&&it.id;if(i)known.add(String(i).replace(/^drive:/,''))}
+      const extra=(d[f]||[]).filter(it=>{const i=typeof it==='string'?it:it&&it.id;return i&&!String(i).startsWith('drive:')&&!known.has(String(i))}).map(it=>typeof it==='string'?'drive:'+it:{...it,id:'drive:'+it.id});
+      nd[f]=[...loc,...extra]}
+    nd.proposta=ex&&ex.proposta!==undefined?ex.proposta:nd.proposta;if(nd.proposta===undefined)delete nd.proposta;
+    if(!ex||JSON.stringify(ex)!==JSON.stringify(nd))await ref.set(nd)}
 })();
 }
 </script>
