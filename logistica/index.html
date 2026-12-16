@@ -605,7 +605,7 @@ function parseTam(l){
   const out=[];
   for(const part of String(l.tamanhos||'').split(';')){if(!part.trim())continue;
     const m=part.match(/^\s*([^:]+):\s*(.*)$/),cor=m?m[1].trim():(l.cor||'—'),rest=(m?m[2]:part).replace(/\(total[^)]*\)/ig,'');
-    const sz=[...rest.matchAll(/([A-Za-z0-9]{1,4})\s+(\d+)/g)].map(x=>[x[1].toUpperCase(),+x[2]]);
+    const sz=[...rest.matchAll(/(\d+\s*[-\/]\s*\d+(?:\s*(?:YRS?|YEARS|Y|ANOS|MESES|M)\b)?|[A-Za-z0-9]{1,4})\s+(\d+)/gi)].map(x=>[x[1].toUpperCase().replace(/\s+/g,' '),+x[2]]);
     if(sz.length)out.push({cor,sz});}
   if(!out.length)out.push({cor:l.cor||'—',sz:[['Total',+l.quantidade||0]]});
   return out;
