@@ -584,7 +584,7 @@ async function pedir(id,btn,tipo,gx){
   const linhasTxt=(g.linhas||[]).map((l,i)=>`${i+1}) ${l.codigo||'sem V.Ref'} | ${l.descricao||''} | ${l.parte||''} | ${l.quantidade??'?'}`).join('; ');
   const texto=tipo==='preparar'
     ?`PREPARAR ${TD(g)} (propor códigos): guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Linhas: ${linhasTxt}. Propor o código Atom Gest de cada linha na app (campo proposta) e pôr a guia em "proposta".`
-    :`LANÇAR ${TD(g)==='OA'?'OA (ORDEM DE AMOSTRAS, não OP)':'OP'} com os códigos confirmados: guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Códigos: ${(g.proposta||[]).map(p=>`${p.codigo}${p.novo?' (NOVO)':''} x ${p.quantidade}`).join('; ')}.${g.respostaHugo?' Notas do Hugo: '+g.respostaHugo:''}`;
+    :`LANÇAR ${TD(g)==='OA'?'OA (ORDEM DE AMOSTRAS, não OP)':'OP'} com os códigos confirmados: guia ${g.numeroGuia||'s/ nº'} de ${g.cliente||'?'} (id ${g.id}). Códigos: ${(g.proposta||[]).map(p=>`${p.codigo}${p.novo?' (NOVO)':''} x ${p.quantidade}`).join('; ')}.${g.respostaHugo?' Notas do Hugo: '+g.respostaHugo:''}${(()=>{const s=new Set(ofsDe(g)),k=cliKey(g.cliente),o=guias.filter(x=>x.id!==g.id&&x.op&&cliKey(x.cliente)===k&&ofsDe(x).some(f=>s.has(f))&&x.estado!=='fechada');return o.length?` ATENÇÃO: a OF ${[...s].join(', ')} já tem a ${o.map(x=>TD(x)+' '+x.op).join(', ')}: ACRESCENTAR as linhas a essa ${TD(g)} (não criar nova).`:''})()}`;
   try{
     const via=await enviarClaude(btn.closest('.item')||btn,texto);
     await db.doc('guias/'+id).update({estado:tipo==='preparar'?'a_preparar':'a_lancar',atualizadaEm:stamp()});
