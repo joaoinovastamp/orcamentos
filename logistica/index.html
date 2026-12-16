@@ -601,7 +601,7 @@ function artigosDe(g){
 }
 const somaReg=r=>Object.values(r.qtd||{}).reduce((s,c)=>s+Object.values(c).reduce((a,n)=>a+(+n||0),0),0);
 const estKey=c=>String(c||'').trim().toUpperCase().replace(/[\/\s]+/g,'_');
-const fotoEst=(g,a)=>(estampados[estKey(a.codigo)]||{}).foto||(g.fotosEst||{})[a.codigo]||a.foto||null;
+const fotoEst=(g,a)=>(estampados[estKey(a.codigo)]||{}).foto||(g.fotosEst||{})[a.codigo]||a.foto||(estampados[estKey(String(a.codigo||'').replace(/(CONF|CX|DESG\w*)$/i,''))]||{}).foto||null;
 const ofsDe=g=>(g.linhas||[]).map(l=>String(l.ordemFabrico||'').trim().split(/\s+/)[0]).filter(Boolean);
 function procDe(g){const s=new Set(ofsDe(g)),out=[],seen=new Set();for(const x of guias){if(x!==g&&!ofsDe(x).some(o=>s.has(o)))continue;for(const f of x.processo||[])if(f&&f.id&&!seen.has(f.id)){seen.add(f.id);out.push(f)}}return out}
 function pecasOF(g){const arts=artigosDe(g);let ent=0;for(const a of arts)if(a.quantidade>0&&(!ent||a.quantidade<ent))ent=a.quantidade;if(!ent)return{a:0,f:0};
