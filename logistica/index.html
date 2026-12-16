@@ -1179,7 +1179,8 @@ function renderBal(){
   $('balT').innerHTML=rows.map(g=>{const b=B.get(g.id),ck=cliKey(g.cliente),cab=!cli&&ck!==ult?`<tr><td colspan="7" style="font-weight:800;font-size:18px;padding-top:16px">${esc(ck)}</td></tr>`:'';ult=ck;
     const open=balOpen===g.id;
     return cab+`<tr data-bg="${esc(g.id)}"><td class="of">${esc(OFde(g))}</td><td>${TD(g)==="OA"?"OA ":""}${esc(g.op)}</td><td>${dPT(g.dataGuia)}</td><td>${fmtN(b.ent)}</td><td>${fmtN(b.prod)}</td><td>${fmtN(b.sai)}</td><td class="ec">${fmtN(b.casa)}</td></tr>`+(open?`<tr class="det"><td colspan="7">${balDet(g,b)}</td></tr>`:'')}).join('');
-  $('balM').innerHTML=mov.map(m=>`<tr><td>${dPT(m.d)}</td><td style="text-align:left;font-weight:700;color:${m.t==='Saída'?'var(--red)':'var(--ink)'}">${m.t}</td><td style="text-align:left">${esc(m.cli)}</td><td style="text-align:left">${esc(m.of)}</td><td style="text-align:left">${esc(m.doc)}</td><td>${m.t==='Saída'?'−':'+'}${fmtN(m.n)}</td></tr>`).join('')||'<tr><td colspan="6" class="sub">Sem movimentos neste período.</td></tr>';
+  const movN=window._movN||3;$('balM').innerHTML=mov.slice(0,movN).map(m=>`<tr><td>${dPT(m.d)}</td><td style="text-align:left;font-weight:700;color:${m.t==='Saída'?'var(--red)':'var(--ink)'}">${m.t}</td><td style="text-align:left">${esc(m.cli)}</td><td style="text-align:left">${esc(m.of)}</td><td style="text-align:left">${esc(m.doc)}</td><td>${m.t==='Saída'?'−':'+'}${fmtN(m.n)}</td></tr>`).join('')||'<tr><td colspan="6" class="sub">Sem movimentos neste período.</td></tr>';
+  if(mov.length>3){$('balM').insertAdjacentHTML('beforeend',`<tr><td colspan="6" style="text-align:left"><button class="btn sm" id="balMore">${movN>3?'Ver só os 3 mais recentes':'Ver os 10 mais recentes'}</button> <span class="sub">${Math.min(movN,mov.length)} de ${mov.length} movimentos (o Excel leva todos)</span></td></tr>`);$('balMore').onclick=()=>{window._movN=movN>3?3:10;renderBal()}}
   window.__balMov=mov;
 }
 function balDet(g,b){
