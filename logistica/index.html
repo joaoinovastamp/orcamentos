@@ -266,9 +266,10 @@ table.ano .cod{font-weight:800;color:#1F3864;white-space:nowrap}table.ano .mut{c
 </section>
 <section id="vGuias" class="hide">
 <h2>Guias</h2>
-<div class="seg"><button class="btn sm" id="gsRem" aria-pressed="true">Guias de remessa</button><button class="btn sm" id="gsTra" aria-pressed="false">Guias de transporte</button></div>
+<div class="seg"><button class="btn sm" id="gsRem" aria-pressed="true">Guias de remessa</button><button class="btn sm" id="gsTra" aria-pressed="false">Guias de transporte</button><button class="btn sm" id="gsFat" aria-pressed="false">Faturas</button></div>
 <div id="gRemW"><div class="row"><div><label for="gTipo">Tipo</label><select id="gTipo"><option value="OP">Produção (GR)</option><option value="OA">Amostras (Guia de Remessa A)</option></select></div></div><div id="gra"></div></div>
 <div id="gTraW" class="hide"><div class="row"><div><label for="gtModo">Escolher por</label><select id="gtModo"><option value="of">OF</option><option value="gr">GR já tiradas (importar)</option></select></div><div><label for="gtQ">Procurar OF</label><input id="gtQ" type="search" placeholder="ex. 1019.26, OP 845, cliente"></div></div><div id="gta"></div></div>
+<div id="gFatW" class="hide"><div id="fta"></div></div>
 </section>
 <section id="vBal" class="hide">
 <h2>Balanço anual</h2>
@@ -381,7 +382,7 @@ const ETAPAS=['Recebida','Códigos','OP','Produção','Remessa'];
 const temCodigos=g=>(g.linhas||[]).length>0&&(g.linhas||[]).every(l=>l.codigo&&!l.semCodigo);
 const propDeLinhas=g=>(g.linhas||[]).map((l,i)=>({linhaGuia:i+1,codigo:l.codigo,descricao:[l.parte,l.descricao].filter(Boolean).join(' '),quantidade:l.quantidade,novo:false}));
 const stepsHtml=g=>{const n=ETAPA[g.estado]||1;return `<div class="steps" aria-label="Etapa ${n} de 5">${ETAPAS.map((e,i)=>`<i class="${i<n?'on':i===n?'cur':''}" title="${e}"></i>`).join('')}</div><div class="steps-l">${ETAPAS.map((e,i)=>i<n?'✓ '+e:e).join(' · ')}</div>`};
-let remessas=[],balOpen=null,estampados={};
+let remessas=[],faturas=[],balOpen=null,estampados={};
 let modo=(()=>{try{return localStorage.getItem('lg_modo')||'operador'}catch(e){return 'operador'}})(),pinG=null,prodCli='',registos=[],prodOpen=null,prodExp=new Set(),db=null,assets=null,sample=null,comments=null,guias=[],vista='pend',filtro='all',editId=null;
 let fotos=[]; // {id,url} ou {blob,url}
 let linhas=[];
@@ -753,8 +754,23 @@ $('gta').addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.d
 $('gtQ').addEventListener('input',()=>renderGTA());$('gtModo').addEventListener('change',()=>renderGTA());
 $('vGuias').addEventListener('toggle',e=>{if(e.target.id==='grDet')window._grOpen=e.target.open;if(e.target.id==='gtDet')window._gtOpen=e.target.open},true);
 $('gTipo').addEventListener('change',()=>renderGRA());
-function showG(tra){$('gsRem').setAttribute('aria-pressed',!tra);$('gsTra').setAttribute('aria-pressed',!!tra);$('gRemW').classList.toggle('hide',!!tra);$('gTraW').classList.toggle('hide',!tra);tra?renderGTA():renderGRA()}
-$('gsRem').onclick=()=>showG(false);$('gsTra').onclick=()=>showG(true);
+function renderFAT(){const el=$('fta');if(!el)return;if(modo!=='gestao'){el.innerHTML='';return}
+  const fs=faturas.filter(f=>f&&f.numero),cl=[...new Set(fs.map(f=>cliKey(f.cliente)))].sort(),fc=cl.includes(window._fatCli)?window._fatCli:'',fm=window._fatMail||'',q=String(window._fatQ||'').trim().toLowerCase(),
+    eur=v=>(+v||0).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',
+    E=fs.filter(f=>(!fc||cliKey(f.cliente)===fc)&&(!fm||(fm==='env'?!!f.mailEnviado:!f.mailEnviado))&&(!q||[f.numero,(f.ofs||[]).join(' '),(f.grs||[]).join(' '),(f.ops||[]).join(' '),f.cliente].join(' ').toLowerCase().includes(q))).sort((a,b)=>(+b.numero||0)-(+a.numero||0)),
+    nf=fs.filter(f=>!f.mailEnviado&&(!fc||cliKey(f.cliente)===fc)).length;
+  if(!window._fatFL){window._fatFL=1;document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='fatCliF'){window._fatCli=t.value;renderFAT()}else if(t.id==='fatMailF'){window._fatMail=t.value;renderFAT()}else if(t.id==='fatQ'){window._fatQ=t.value;renderFAT()}})}
+  el.innerHTML=`<div class="line"><h3>Faturas <span class="sub">(${fs.length})</span>${nf?` <span class="grst">✉ ${nf} por enviar</span>`:''}</h3><p class="sub">Faturas tiradas no Atom Gest (eu atualizo a lista em cada sincronização). Escolhe o cliente e vê se já foi enviada por email; o botão pede-me o envio pelo Atom Gest.</p>`+
+   `<div class="row" style="max-width:860px;margin:8px 0"><div><label>Cliente</label><select id="fatCliF"><option value="">Todos os clientes</option>${cl.map(c=>`<option${c===fc?' selected':''}>${esc(c)}</option>`).join('')}</select></div><div><label>Email</label><select id="fatMailF"><option value="">Todas</option><option value="falta"${fm==='falta'?' selected':''}>✉ Ainda não enviadas</option><option value="env"${fm==='env'?' selected':''}>✉ Já enviadas</option></select></div><div><label>Procurar</label><input id="fatQ" type="search" placeholder="nº fatura, OF, GR ou OP" value="${esc(window._fatQ||'')}"></div></div>`+
+   (E.length?E.map(f=>`<div class="grrow"><b>Fatura ${esc(f.numero)}</b> · ${esc(cliKey(f.cliente))} · ${esc(f.data||'')} · ${f.total!=null?`<b>${eur(f.total)}</b>`:'<span class="sub">valor a atualizar</span>'}${(f.ofs||[]).length?` · OF ${esc(f.ofs.join(', '))}`:''}${(f.grs||[]).length?` · GR ${esc(f.grs.join(', '))}`:''}${f.mailEnviado?` · <span class="fok">✉ enviada ao cliente a ${esc(f.mailEnviado)}</span>`:` · <span class="grst">✉ ainda não enviada ao cliente</span>${f.mailInterno?` <span class="sub">(só foi para os emails internos a ${esc(f.mailInterno)})</span>`:''}`}${f.mailPedido&&!f.mailEnviado?` · <span class="sub">email pedido ${esc(f.mailPedido)}</span>`:''}<div class="actions"><button class="btn sm" data-fatmail="${esc(f.id)}">${f.mailEnviado?'✉ Reenviar por email':'✉ Enviar por email ao cliente'}</button></div></div>`).join(''):'<p class="sub">Nenhuma fatura com este filtro.</p>')+'<div class="msg" id="mFat"></div></div>'}
+$('fta').addEventListener('click',async e=>{const t=e.target;if(!t.dataset||!t.dataset.fatmail)return;const f=faturas.find(x=>x.id===t.dataset.fatmail),m=$('mFat');if(!f)return;
+  if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Confirmar: enviar a fatura '+f.numero+' por email';return}
+  t.disabled=true;
+  try{const via=await enviarClaude(t,`ENVIAR FATURA ${f.numero} POR EMAIL ao cliente ${f.cliente||''}${(f.ofs||[]).length?' (OF '+f.ofs.join(', ')+')':''} pelo Atom Gest (FATURA > Nº > Detalhes > Imprimir > envelope > emails do cliente). Pedido do Hugo pelo botão.`);
+    try{await db.doc('faturas/'+f.id).update({mailPedido:stamp()})}catch(x){}
+    m.className='msg';m.textContent='Pedido de envio da fatura '+f.numero+' enviado ao Claude.'+(via==='fila'?' (Fica na fila.)':'')}catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent='Não consegui enviar o pedido ao Claude.'}});
+function showG(tra){const F=tra==='fat',T=tra===true;$('gsRem').setAttribute('aria-pressed',!T&&!F);$('gsTra').setAttribute('aria-pressed',T);$('gsFat').setAttribute('aria-pressed',F);$('gRemW').classList.toggle('hide',T||F);$('gTraW').classList.toggle('hide',!T);$('gFatW').classList.toggle('hide',!F);F?renderFAT():T?renderGTA():renderGRA()}
+$('gsRem').onclick=()=>showG(false);$('gsTra').onclick=()=>showG(true);$('gsFat').onclick=()=>showG('fat');
 const pdfPv={};
 async function pdfThumb(id){if(pdfPv[id])return pdfPv[id];return pdfPv[id]=(async()=>{const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';if(!window.pdfjsLib){await loadScript(B+'pdf.min.js');await loadScript(B+'pdf.worker.min.js')}
   const buf=await (await fetch('/_blob/'+id)).arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise,pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,400/v0.width)});
@@ -1288,7 +1304,7 @@ $('bModo').onclick=async()=>{
 };
 function show(v){if(v==='prod'||v==='amo'||v==='conc'){window._conc=v==='conc';$('tipoF').value=v==='amo'?'OA':v==='conc'?'':'OP';$('hProd').textContent=v==='amo'?'Amostras: OA digitais':v==='conc'?'Concluídas: OF já entregues (procura pela OF)':'Produção: OP digitais'}const vv=v==='amo'||v==='conc'?'prod':v;for(const [sec,k] of [['vNova','nova'],['vProd','prod'],['vBal','bal'],['vGuias','guias']])$(sec).classList.toggle('hide',vv!==k);$('vLista').classList.toggle('hide',!(v==='pend'||v==='todas'));
   for(const [b,k] of [['tNova','nova'],['tPend','pend'],['tProd','prod'],['tAmo','amo'],['tLista','conc'],['tBal','bal'],['tGuias','guias']])$(b).setAttribute('aria-pressed',v===k);
-  if(v==='guias'){renderGRA();renderGTA();return}if(vv==='prod'||v==='bal')lerSync();if(vv==='prod'){renderProd();return}if(v==='bal'){renderBal();renderAno();return}
+  if(v==='guias'){renderGRA();renderGTA();renderFAT();return}if(vv==='prod'||v==='bal')lerSync();if(vv==='prod'){renderProd();return}if(v==='bal'){renderBal();renderAno();return}
   if(v!=='nova'){vista=v;$('hLista').textContent=v==='pend'?'Guias por lançar (até a OP estar lançada)':'Todas as guias';$('filt').classList.toggle('hide',v==='pend');renderList()}}
 $('tGuias').onclick=()=>show('guias');$('tNova').onclick=()=>show('nova');$('tBal').onclick=()=>show('bal');$('tProd').onclick=()=>show('prod');$('tAmo').onclick=()=>show('amo');$('tPend').onclick=()=>show('pend');$('tLista').onclick=()=>show('conc');
 
@@ -1302,6 +1318,7 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();show('prod');
   db=await claude.use('db').catch(()=>null);
   if(!db){$('lEmpty').textContent='Sem ligação ao armazenamento. Abre a app com a tua conta Claude.';return}
   const t=setTimeout(()=>{if(!guias.length)$('lEmpty').textContent='Ainda a carregar… se demorar, volta a abrir a app.'},10000);
+  db.collection('faturas').onSnapshot(s=>{faturas=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('vGuias').classList.contains('hide')&&!$('gFatW').classList.contains('hide'))renderFAT()},()=>{});
   db.collection('remessas').onSnapshot(s=>{remessas=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('vBal').classList.contains('hide'))renderBal();else if(!$('vGuias').classList.contains('hide')){renderGRA();renderGTA()}},()=>{});
   db.collection('clientes').onSnapshot(s=>{clientesLogo={};for(const d of s.docs){const x=d.data();if(x&&x.nome&&x.logo)clientesLogo[estKey(x.nome)]=x.logo}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
   db.collection('anos').onSnapshot(s=>{anos={};for(const d of s.docs){const x=d.data();if(x&&x.ano&&x.url)anos[String(x.ano)]=x}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
