@@ -727,7 +727,7 @@ $('gra').addEventListener('click',async e=>{const t=e.target;
 const gtOF=g=>ofB([0,OFde(g)]);
 function gtGrupos(){const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10),gr={};
   for(const g of guias){if(TD(g)!=='OP'||!g.op)continue;const rem=remessas.filter(r=>r.guiaId===g.id);
-    const ok=g.estado==='producao'||(g.estado==='fechada'&&rem.some(r=>String(r.data||'')>=lim))||rem.some(r=>String(r.data||'')>=lim);if(!ok)continue;
+    const ok=g.estado==='producao'||g.estado==='lancada'||(g.estado==='fechada'&&rem.some(r=>String(r.data||'')>=lim))||rem.some(r=>String(r.data||'')>=lim);if(!ok)continue;
     const k=cliKey(g.cliente)+'|'+gtOF(g);(gr[k]=gr[k]||{k,cli:cliKey(g.cliente),cliente:g.cliente,of:gtOF(g),gs:[],rem:[]}).gs.push(g);gr[k].rem.push(...rem)}
   return Object.values(gr)}
 function gtGRs(){const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10),m={};
