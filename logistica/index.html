@@ -669,6 +669,8 @@ function grPorFaturar(){const F=new Set();for(const f of faturas)for(const n of 
 function linhasEsqHtml(){const L=guias.filter(g=>Array.isArray(g.linhasPend)&&g.linhasPend.length&&!g.linhasPendNao);if(!L.length)return '';
   return `<div class="line"><h3>Linhas esquecidas <span class="sub">(${L.length})</span></h3><p class="sub">OP que já têm GR mas ainda têm linhas pendentes no Atom Gest. Se não as vamos fazer, carrega em "Não fizemos" e deixo de avisar.</p>`+
    L.map(g=>`<div class="grrow">OP ${esc(g.op)} · ${esc(cliKey(g.cliente))} · OF ${esc(OFde(g)||'—')} · ${g.linhasPend.map(l=>`<b>${esc(l.codigo)}</b>${l.desc?' '+esc(l.desc):''}: ${fmtN(l.qtd)} pç pendentes`).join(', ')}<div class="actions"><button class="btn sm" data-naofiz="${esc(g.id)}">Não fizemos</button></div></div>`).join('')+'</div>'}
+function regFilaHtml(){const F=guias.filter(g=>g.estadoProducao==='a_registar'&&g.regTxt&&!g.regEnviado).sort((x,y)=>String(x.op).localeCompare(String(y.op),undefined,{numeric:true}));if(!F.length)return '';
+  return `<div class="line"><h3>Por registar no Atom Gest <span class="sub">(${F.length})</span></h3><p class="sub">Produção já validada na app. Carrega no botão e eu registo tudo de uma vez no Atom Gest. Se não carregares, faço-o na próxima atualização.</p>`+F.map(g=>`<div class="grrow">${TD(g)} ${esc(g.op||'—')} · ${esc(cliKey(g.cliente))} · OF ${esc(OFde(g)||'—')} · ${esc(g.regFila||'')}</div>`).join('')+`<div class="actions"><button class="btn pri" data-regtudo="1">Registar tudo no Atom Gest (${F.length})</button></div><div class="msg" id="mRegT"></div></div>`}
 function renderGRA(){const el=$('gra');if(!el)return;
   if(modo!=='gestao'){el.innerHTML='';return}
   const A=$('gTipo').value==='OA',T=A?'OA':'OP';
@@ -680,8 +682,8 @@ function renderGRA(){const el=$('gra');if(!el)return;
   if(!window._grFL){window._grFL=1;document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='grCliF'){window._grCli=t.value;window._grOpen=true;renderGRA()}else if(t&&t.id==='grMailF'){window._grMail=t.value;window._grOpen=true;renderGRA()}})}
   const grH=Object.keys(grs).length?`<details class="line" id="grDet"${window._grOpen?' open':''}><summary><b>Ver GR já tiradas (últimos 3 dias): ${Object.keys(grs).length}</b>${grE.filter(([n,rs])=>!rs[0].mailEnviado).length?` <span class="grst">✉ ${grE.filter(([n,rs])=>!rs[0].mailEnviado).length} por enviar</span>`:''}</summary>`+grF+grE.sort((x,y)=>(+y[0]||0)-(+x[0]||0)).map(([n,rs])=>{const r0=rs[0];return `<div class="grrow"><b>${A?'Guia de Remessa A':'GR'} ${esc(n)}</b> · ${esc(cliKey(r0.cliente))} · ${rs.map(r=>`<b>OF ${esc(r.of||'—')}</b> (${A?'OA':'OP'} ${esc(r.op)})`).join(', ')} · ${fmtN(rs.reduce((s,r)=>s+(+r.total||0),0))} pç · <span class="fok">✓ certificada e impressa</span>${r0.gt?` · <span class="fok">🚚 GT ${esc(r0.gt)}</span>`:(r0.gtProv?` · <span class="grst">📄 GT provisória</span>`:'')}${r0.impPedida?` · <span class="sub">impressão pedida ${esc(r0.impPedida)}</span>`:''}${r0.mailEnviado?` · <span class="fok">✉ enviada a ${esc(r0.mailEnviado)}</span>`:` · <span class="grst">✉ ainda não enviada</span>`}${r0.mailPedido&&!r0.mailEnviado?` · <span class="sub">email pedido ${esc(r0.mailPedido)}</span>`:''}<div class="actions"><button class="btn sm" data-grimp="${esc(n)}">🖨 Imprimir GR</button><button class="btn sm" data-grmail="${esc(n)}">${r0.mailEnviado?'✉ Reenviar por email':'✉ Enviar por email'}</button></div></div>`}).join('')+`<div class="msg" id="mGrs"></div></details>`:'';
   const emP=guias.filter(g=>TD(g)===T&&g.estado==='lancada'&&g.op).sort((x,y)=>(+x.op||0)-(+y.op||0)),
-    emH=emP.length?`<div class="line"><h3>Ainda em produção <span class="sub">(${emP.length})</span></h3><p class="sub">${T} lançadas sem produção registada no Atom Gest. Quando registares a produção (ou validares o registo na app), passam para cima, prontas para a ${A?'Guia de Remessa A':'GR'}.</p>`+emP.map(g=>`<div class="grrow">${T} ${esc(g.op)} · ${esc(cliKey(g.cliente))} · OF ${esc(OFde(g)||'—')}${g.estadoProducao==='a_registar'?' · <span class="grst">registo pedido</span>':''}</div>`).join('')+'</div>':'';
-  const lesq=A?'':linhasEsqHtml();
+    emH=emP.length?`<div class="line"><h3>Ainda em produção <span class="sub">(${emP.length})</span></h3><p class="sub">${T} lançadas sem produção registada no Atom Gest. Quando registares a produção (ou validares o registo na app), passam para cima, prontas para a ${A?'Guia de Remessa A':'GR'}.</p>`+emP.map(g=>`<div class="grrow">${T} ${esc(g.op)} · ${esc(cliKey(g.cliente))} · OF ${esc(OFde(g)||'—')}${g.estadoProducao==='a_registar'?(g.regTxt&&!g.regEnviado?' · <span class="grst">por registar (ver caixa acima)</span>':' · <span class="grst">registo pedido</span>'):''}</div>`).join('')+'</div>':'';
+  const lesq=regFilaHtml()+(A?'':linhasEsqHtml());
   if(!prontas.length){el.innerHTML=lesq+`<div class="line"><h3>${A?'Guia de Remessa A':'Prontas para a GR'} <span class="sub">(0)</span></h3><p class="sub">Neste momento não há ${T} com produção registada à espera de ${A?'guia':'GR'}. Se registaste produção no Atom Gest há pouco, carrega em "↻ Atualizar com o Atom Gest" (separador Produção) e eu ponho-as aqui.</p></div>`+emH+grH;return}
   const pc={};for(const g of prontas)(pc[cliKey(g.cliente)||'—']=pc[cliKey(g.cliente)||'—']||[]).push(g);
   const tit=A?'Guia de Remessa A':'Prontas para a GR',
@@ -691,6 +693,13 @@ function renderGRA(){const el=$('gra');if(!el)return;
    Object.entries(pc).sort((x,y)=>x[0].localeCompare(y[0])).map(([c,gs])=>`<p><b>${esc(c)}</b> <span class="sub">(${gs.length})</span></p>`+gs.map(g=>{const b=balOP(g),n=b?Math.max(0,b.prod-b.sai):0,ang=!A&&c==='Anglotex';return `<div class="grrow"><label class="chk"><input type="checkbox" data-grasel="${esc(g.id)}" data-cli="${esc(c)}"> ${T} ${esc(g.op||'—')} · OF ${esc(OFde(g)||'—')} · ${n} peça(s) · ${esc(artigosDe(g).map(a=>a.codigo).join(', '))}</label>${g.aguardaPC?` <span class="grst">⏳ ${esc(g.aguardaPC)}</span>`:''}<div class="actions" style="align-items:center">${ang?`<label class="sub" style="display:flex;gap:6px;align-items:center">OK de embarque <input type="number" min="0" inputmode="numeric" data-okemb="${esc(g.id)}" value="${g.okEmbarque!=null?esc(g.okEmbarque):''}" placeholder="pç" style="width:80px"></label>`:''}${A?'':`<span data-jagrw="${esc(g.id)}"><button class="btn sm" data-jagr="${esc(g.id)}">Já tirei a GR</button></span>`}</div></div>`}).join('')).join('')+
    `<div class="actions"><button class="btn pri" data-grapedir="1">${A?'Pedir ao Claude a Guia de Remessa A com as OA escolhidas':'Pedir ao Claude a GR com as OP escolhidas'}</button></div><div class="msg" id="mGra"></div></div>`+emH+grH}
 $('gra').addEventListener('click',async e=>{const t=e.target;
+  if(t.dataset&&t.dataset.regtudo){const F=guias.filter(g=>g.estadoProducao==='a_registar'&&g.regTxt&&!g.regEnviado),m=$('mRegT');if(!F.length)return;
+    if(!t.dataset.sure){t.dataset.sure='1';t.textContent=`Confirmar: registar ${F.length} no Atom Gest`;return}
+    t.disabled=true;try{await enviarClaude(t,`REGISTAR PRODUÇÃO no Atom Gest (${F.length} de uma vez): `+F.map((g,i)=>`${i+1}) ${g.regTxt}`).join(' ')+' Registos na coleção "registos" da app.');
+      const s=stamp();for(const g of F)await db.doc('guias/'+g.id).update({regEnviado:s,atualizadaEm:s});
+      if(m){m.className='msg';m.textContent=`Pedido enviado: ${F.length} registo(s). Faço tudo de uma vez no PC.`}
+    }catch(x){t.disabled=false;delete t.dataset.sure;if(m){m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido. Diz ao Claude na conversa.'}}
+    return}
   if(t.dataset&&t.dataset.naofiz){const g=guias.find(x=>x.id===t.dataset.naofiz);if(!g)return;if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Confirmar: não fizemos (deixa de avisar)';return}
     t.disabled=true;try{await db.doc('guias/'+g.id).update({linhasPendNao:stamp(),atualizadaEm:stamp()})}catch(x){t.disabled=false}return}
   if(t.dataset&&t.dataset.jagr){const w=document.querySelector(`[data-jagrw="${t.dataset.jagr}"]`);if(w)w.innerHTML=`<input type="number" min="1" inputmode="numeric" data-jagrn="1" placeholder="nº da GR" style="width:110px"> <button class="btn sm pri" data-jagrok="${esc(t.dataset.jagr)}">Gravar</button>`;const i=w&&w.querySelector('input');if(i)i.focus();return}
@@ -980,10 +989,10 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
         await db.doc('registos/'+id).set(reg);if(!registos.some(r=>r.id===id))registos.push(reg);n++}
       const regs=registos.filter(r=>r.guiaId===gid&&!r.validado);
       const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}`}).join('; ');
-      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}. Máquina ${maqDe(g)?(MAQ[maqDe(g)]||maqDe(g)):'por indicar'}. Quantidades da guia validadas pelo botão. Registos na coleção "registos" da app.`);
+      const regTxt=`${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}): ${res}. Máquina ${TD(g)==='OA'?'Mesa de amostras':maqDe(g)?(MAQ[maqDe(g)]||maqDe(g)):'por indicar'}. Quantidades da guia validadas pelo botão.`;
       for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
-      await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
-      m.className='msg';m.textContent=`Quantidades da guia validadas (${n} artigo(s)). O Claude vai registar a produção no Atom Gest.`;
+      await db.doc('guias/'+gid).update({estadoProducao:'a_registar',regFila:res,regTxt,regEnviado:null,atualizadaEm:stamp()});
+      m.className='msg';m.textContent=`Quantidades da guia validadas (${n} artigo(s)). Ficou na caixa "Por registar no Atom Gest": carrega lá em "Registar tudo" e faço tudo de uma vez.`;
     }catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui concluir. Diz ao Claude na conversa.'}
     return}
   if(t.dataset.savr){const qtd={};let tot=0;artEl.querySelectorAll('[data-c]').forEach(i=>{const n=parseInt(i.value,10);if(n>0){(qtd[i.dataset.c]=qtd[i.dataset.c]||{})[i.dataset.t]=n;tot+=n}});
@@ -1000,10 +1009,10 @@ $('ops').addEventListener('click',async e=>{const t=e.target,opEl=t.closest('.op
     const res=arts.map((a,i)=>{const f=registos.filter(r=>r.guiaId===gid&&r.artigo===i).reduce((s,r)=>s+somaReg(r),0);return `${a.codigo}: ${f} de ${a.quantidade}${f>a.quantidade?` (+${f-a.quantidade} a mais)`:f<a.quantidade?` (faltam ${a.quantidade-f})`:''}`}).join('; ');
     t.disabled=true;
     try{
-      await enviarClaude(opEl,`REGISTAR PRODUÇÃO no Atom Gest: ${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}). ${res}.${TD(g)==="OA"?" Máquina: Mesa de amostras.":""} Registos validados na coleção "registos" da app.`);
+      const regTxt=`${TD(g)} ${g.op} (${g.cliente}, guia ${g.numeroGuia}, id ${g.id}): ${res}.${TD(g)==="OA"?" Máquina: Mesa de amostras.":""} Registos validados na app.`;
       for(const r of regs)await db.doc('registos/'+r.id).update({validado:true,validadoEm:stamp()});
-      await db.doc('guias/'+gid).update({estadoProducao:'a_registar',atualizadaEm:stamp()});
-      m.className='msg';m.textContent='Validado. O Claude vai registar a produção no Atom Gest.';
+      await db.doc('guias/'+gid).update({estadoProducao:'a_registar',regFila:res,regTxt,regEnviado:null,atualizadaEm:stamp()});
+      m.className='msg';m.textContent='Validado. Ficou na caixa "Por registar no Atom Gest": carrega lá em "Registar tudo" e faço tudo de uma vez.';
     }catch(x){t.disabled=false;delete t.dataset.sure;m.className='msg err';m.textContent=x&&x.code==='consent_required'?'Tens de autorizar a app a enviar pedidos ao Claude.':'Não consegui enviar o pedido ao Claude daqui. Diz-lhe na conversa.'}
   }
 });
