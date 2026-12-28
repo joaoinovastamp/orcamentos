@@ -1162,7 +1162,7 @@ async function renderAno(){
   if(!ks.length){$('anoInfo').textContent='Ainda não há dados anuais. Pede ao Claude para os trazer do Atom Gest.';return}
   let a=$('anoSel').value||ks[0];if(!anos[a])a=ks[0];
   $('anoSel').innerHTML=ks.map(k=>`<option${k===a?' selected':''}>${esc(k)}</option>`).join('');
-  const d=await anoCarregar(a);if(!d){$('anoInfo').textContent='Não consegui ler os dados de '+a+'.';return}
+  const d=await anoCarregar(a);if(!d){const mb=anos[a]&&anos[a].balanco;$('anoInfo').textContent=mb?(anos[a].nota||'')+' · O detalhe por OP e estampado está na app principal.':'Não consegui ler os dados de '+a+'.';$('anoBalc').innerHTML=mb?balAnoHtml(mb,+a,''):'';return}
   const all=await Promise.all(ks.map(anoCarregar));
   const cli=$('anoCli').value,q=($('anoQ').value||'').trim().toLowerCase();
   const clis=[...new Set(d.ops.map(o=>o[7]).filter(Boolean))].sort();
@@ -1462,7 +1462,7 @@ $('iData').value=today();renderLines();renderFotos();aplicarModo();show('prod');
   db.collection('grMail').onSnapshot(s=>{grMailL=[];for(const d of s.docs){const x=d.data();if(x&&Array.isArray(x.lista))grMailL.push(...x.lista.map(v=>{if(typeof v!=='string')return v;const p=v.split('|');return {n:p[0],data:p[1]&&p[1].length===5?'2026-'+p[1]:p[1],cliente:p[2],verif:p[3]==='1',mail:p[4]||'',soContab:p[5]||''}}))}try{renderGRA()}catch(e){}},()=>{});
   db.collection('remessas').onSnapshot(s=>{remessas=s.docs.map(d=>({id:d.id,...d.data()}));if(!$('vBal').classList.contains('hide'))renderBal();else if(!$('vGuias').classList.contains('hide')){renderGRA();renderGTA()}},()=>{});
   db.collection('clientes').onSnapshot(s=>{clientesLogo={};for(const d of s.docs){const x=d.data();if(x&&x.nome&&x.logo)clientesLogo[estKey(x.nome)]=x.logo}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
-  db.collection('anos').onSnapshot(s=>{anos={};for(const d of s.docs){const x=d.data();if(x&&x.ano&&x.url)anos[String(x.ano)]=x}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
+  db.collection('anos').onSnapshot(s=>{anos={};for(const d of s.docs){const x=d.data();if(x&&x.ano&&(x.url||x.balanco))anos[String(x.ano)]=x}if(!$('vBal').classList.contains('hide'))renderAno()},()=>{});
   db.collection('estampados').onSnapshot(s=>{estampados={};for(const d of s.docs){const x=d.data();if(x&&x.codigo)estampados[estKey(x.codigo)]=x}if(!$('vProd').classList.contains('hide'))renderProd()},()=>{});
   db.collection('registos').onSnapshot(s=>{registos=s.docs.map(d=>d.data());if(!$('vProd').classList.contains('hide'))renderProd()},()=>{});
   db.collection('guias').onSnapshot(s=>{clearTimeout(t);guias=s.docs.map(d=>d.data()).sort((a,b)=>String(b.criadaEm).localeCompare(String(a.criadaEm)));renderList();agendarDrive();if(!$('vBal').classList.contains('hide'))renderBal();if(!$('vProd').classList.contains('hide'))renderProd()},
