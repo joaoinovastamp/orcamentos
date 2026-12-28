@@ -292,12 +292,12 @@ table.ano .cod{font-weight:800;color:#1F3864;white-space:nowrap}table.ano .mut{c
 <h2 style="margin-top:28px">Entradas e saídas (guias)</h2>
 <p class="sub">Entrada = peças das guias dos clientes. Saída = peças nas guias de remessa. Em casa = entrada menos saída. Conta-se em peças (cada peça pode levar vários estampados).</p>
 <div class="row"><div><label for="balCli">Cliente</label><select id="balCli"></select></div><div><label for="balDe">Movimentos de</label><input id="balDe" type="date"></div><div><label for="balAte">até</label><input id="balAte" type="date"></div></div>
-<div class="row"><div><label for="balQ">Procurar OF</label><input id="balQ" type="search" placeholder="OF, OP ou guia"></div><div><label class="chk" style="margin-top:34px"><input type="checkbox" id="balAll"> Mostrar OF já entregues</label></div></div>
+<div class="row"><div><label for="balQ">Procurar OF</label><input id="balQ" type="search" placeholder="OF, OP ou guia"></div><div><label class="chk" style="margin-top:34px"><input type="checkbox" id="balAll"> Mostrar também as OF já concluídas</label></div></div>
 <div class="actions"><button class="btn blk" data-sync="1">↻ Atualizar com o Atom Gest</button></div><p class="sub" data-synctxt="1"></p>
 <div id="balK"></div>
-<h2 style="font-size:19px">OF em casa</h2>
+<h2 style="font-size:19px">OF em casa (por concluir), por cliente</h2>
 <div class="scroll"><table class="bal"><thead><tr><th>OF</th><th>OP</th><th>Entrada</th><th>Peças</th><th>Produzidas</th><th>Saídas</th><th>Em casa</th></tr></thead><tbody id="balT"></tbody></table></div>
-<div class="empty hide" id="balE">Nada em casa para este filtro.</div>
+<div class="empty hide" id="balE">Nenhuma OF por concluir para este filtro.</div>
 <div class="msg" id="mBal"></div>
 <h2 style="font-size:19px">Movimentos do período</h2>
 <div class="actions" style="margin-top:0"><button class="btn sm" id="balCsv">Exportar para Excel (CSV)</button></div>
@@ -1361,15 +1361,15 @@ function renderBal(){renderResumo();
   const B=new Map(gs.map(g=>[g.id,balOP(g)]).filter(x=>x[1]));
   const ks=[...new Set(gs.map(g=>cliKey(g.cliente)))].sort();
   $('balCli').innerHTML='<option value="">Todos os clientes</option>'+ks.map(k=>`<option${k===cli?' selected':''}>${esc(k)}</option>`).join('');
-  const sel=gs.filter(g=>B.has(g.id)&&(!cli||cliKey(g.cliente)===cli));
-  const tot={casa:0,porProd:0,pronto:0,of:0};for(const g of sel){const b=B.get(g.id);if(b.casa>0){tot.casa+=b.casa;tot.of++;tot.porProd+=Math.max(0,b.ent-b.prod);tot.pronto+=Math.max(0,b.prod-b.sai)}}
+  const sel=gs.filter(g=>B.has(g.id)&&(!cli||cliKey(g.cliente)===cli)),aberta=g=>g.estado!=='fechada';
+  const tot={casa:0,porProd:0,pronto:0,of:0};for(const g of sel){const b=B.get(g.id);if(aberta(g)){tot.casa+=b.casa;tot.of++;tot.porProd+=Math.max(0,b.ent-b.prod);tot.pronto+=Math.max(0,b.prod-b.sai)}}
   const mov=[];
   for(const g of sel){const b=B.get(g.id),d=String(g.dataGuia||g.criadaEm||'').slice(0,10);if(d>=de&&d<=ate)mov.push({d,t:'Entrada',cli:cliKey(g.cliente),of:OFde(g),doc:'Guia '+(g.numeroGuia||'—')+' · OP '+g.op,n:b.ent});
     for(const r of b.rem){const dr=String(r.data||'').slice(0,10);if(dr>=de&&dr<=ate)mov.push({d:dr,t:'Saída',cli:cliKey(g.cliente),of:OFde(g),doc:'GR '+(r.numero||'—')+(r.gt?' · GT '+r.gt:''),n:+r.total||0})}}
   mov.sort((a,b)=>b.d.localeCompare(a.d)||a.t.localeCompare(b.t));
   const eP=mov.filter(m=>m.t==='Entrada').reduce((s,m)=>s+m.n,0),sP=mov.filter(m=>m.t==='Saída').reduce((s,m)=>s+m.n,0);
   $('balK').innerHTML=`<div class="kpis"><div class="kpi big"><b>${fmtN(tot.casa)}</b><span>peças em casa (${tot.of} OF)</span></div><div class="kpi"><b>${fmtN(tot.porProd)}</b><span>por produzir</span></div><div class="kpi"><b>${fmtN(tot.pronto)}</b><span>produzidas, por sair</span></div><div class="kpi"><b>${fmtN(eP)}</b><span>entraram ${dPT(de)}–${dPT(ate==='9999'?today():ate)}</span></div><div class="kpi"><b>${fmtN(sP)}</b><span>saíram no período</span></div></div>`;
-  const rows=sel.filter(g=>all||B.get(g.id).casa>0).filter(g=>!q||[OFde(g),g.op,g.numeroGuia].join(' ').toLowerCase().includes(q))
+  const rows=sel.filter(g=>all||aberta(g)).filter(g=>!q||[OFde(g),g.op,g.numeroGuia].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>cliKey(a.cliente).localeCompare(cliKey(b.cliente))||String(a.dataGuia).localeCompare(String(b.dataGuia)));
   $('balE').classList.toggle('hide',!!rows.length);
   let ult='';
